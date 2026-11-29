@@ -3,9 +3,9 @@
  * logo-variants.mjs
  *
  * Für jedes SVG im Eingabeordner (rekursiv, Standard logos/src):
- *   1. Dark-Version: Gibt es <name>-dark.svg, wird sie unverändert verwendet.
+ *   1. Dark-Version: Gibt es <name>_dark.svg, wird sie unverändert verwendet.
  *      Sonst wird sie aus <name>.svg erzeugt: Logofarben per Helligkeitsumkehr
- *      (HSL: L' = 1 - L, Farbton und Sättigung bleiben) und als <name>-dark.svg
+ *      (HSL: L' = 1 - L, Farbton und Sättigung bleiben) und als <name>_dark.svg
  *      im Eingabeordner gespeichert.
  *   2. Erst dann Zeichenfläche auf die Bildschirmauflösung des iPhones erweitern
  *      (--width x --height, Standard 1206x2622 wie die Screenshots) und das Logo
@@ -15,15 +15,15 @@
  *        top:      Logo oben (Abstand = seitlicher Rand bei voller Breite), Fläche nach unten erweitert
  *        rotated:  Logo um 90° im Uhrzeigersinn gedreht, zentriert, füllt 75 % des Formats
  *                  (Breite oder Höhe, je nachdem was zuerst erreicht wird; --logo gilt hier nicht)
- *      Hintergrund weiß (<name>.svg) bzw. schwarz (<name>-dark.svg).
+ *      Hintergrund weiß (<name>.svg) bzw. schwarz (<name>_dark.svg).
  *   3. Alle erzeugten SVGs als PNG rendern.
  *
  * Aufruf:
  *   node logo-variants.mjs [eingabeordner] [ausgabeordner] [--width 1206] [--height 2622] [--logo 1072]
  *
  * Ausgabe (Standard logos/output, d. h. <eingabeordner>/../output):
- *   <ausgabeordner>/svg/<centered|top|rotated>/<unterordner>/<name>.svg|<name>-dark.svg
- *   <ausgabeordner>/png/<centered|top|rotated>/<unterordner>/<name>.png|<name>-dark.png
+ *   <ausgabeordner>/svg/<centered|top|rotated>/<unterordner>/<name>.svg|<name>_dark.svg
+ *   <ausgabeordner>/png/<centered|top|rotated>/<unterordner>/<name>.png|<name>_dark.png
  */
 
 import fs from 'node:fs/promises'
@@ -56,7 +56,7 @@ if (opts.help) {
 
 const INPUT_DIR = path.resolve(positionals[0] ?? fileURLToPath(new URL('logos/src', import.meta.url)))
 const OUTPUT_DIR = path.resolve(positionals[1] ?? path.join(INPUT_DIR, '..', 'output'))
-const DARK_SUFFIX = '-dark'
+const DARK_SUFFIX = '_dark'
 const CANVAS_W = Number(opts.width)
 const CANVAS_H = Number(opts.height)
 const LOGO_PX = opts.logo ? Number(opts.logo) : Math.round((CANVAS_W * 8) / 9)
