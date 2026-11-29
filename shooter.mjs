@@ -29,7 +29,10 @@
 //   --shots <n>       Aufnahmen pro Logo                                   [1]
 //   --settle <ms>     Wartezeit nach Bildanzeige vor dem Auslösen          [800]
 //   --fit <cover|contain>  Darstellung auf dem iPhone                      [cover]
-//   --embed           Metadaten per exiftool in die CR3 schreiben statt Sidecar-Datei
+//   --dark / --light  Nur Dark-Versionen (Dateiname endet auf _dark) bzw. nur helle
+//   --listed          Nur börsennotierte Unternehmen ("listed" in logos.json gesetzt)
+//   --listed=false    Nur nicht börsennotierte (inkl. Logos ohne Eintrag in logos.json)
+//   --embed          Metadaten per exiftool in die CR3 schreiben statt Sidecar-Datei
 //   --dry-run         Ohne Kamera: nur Anzeige auf dem iPhone durchtesten
 //   --no-pause        Vor dem Start nicht auf Enter warten
 
@@ -44,8 +47,13 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 
 const { values: args, positionals } = parseArgs({
+    // parseArgs kennt nicht "--flag" und "--flag=false" zugleich: nacktes --listed als --listed=true lesen
+    args: process.argv.slice(2).map((a) => (a === '--listed' ? '--listed=true' : a)),
     allowPositionals: true,
     options: {
+        dark: { type: 'boolean', default: false },
+        light: { type: 'boolean', default: false },
+        listed: { type: 'string' },
         logos: { type: 'string', default: './logos/output/png' },
         out: { type: 'string', default: './ingest' },
         port: { type: 'string', default: '8080' },
@@ -65,6 +73,9 @@ const PORT = Number(args.port)
 const SHOTS = Math.max(1, Number(args.shots))
 const SETTLE_MS = Math.max(0, Number(args.settle))
 const FIT = args.fit === 'contain' ? 'contain' : 'cover'
+// --start zählt in der gefilterten Liste, daher gehören die Filter in den Fortsetzen-Hinweis.
+const FILTER_FLAGS = [args.dark && '--dark', args.light && '--light', args.listed && `--listed=${args.listed}`].filter(Boolean).join(' ')
+const resumeHint = (i) => `Fortsetzen mit: --start ${i + 1}${FILTER_FLAGS ? ' ' + FILTER_FLAGS : ''}`
 const DRY = args['dry-run']
 const ACK_TIMEOUT_MS = 10_000
 const CAPTURE_ATTEMPTS = 3
@@ -92,6 +103,19 @@ function metaFor(logoFile, db) {
         return { title: entry.name, keywords, known: true }
     }
     return { title: path.basename(logoFile, path.extname(logoFile)), keywords: [], known: false }
+}
+
+// Dark-Version: Name endet auf _dark (logo-variants.mjs) oder -dark (ältere Exporte in logos/output/png).
+function isDark(logoFile) {
+    return /[_-]dark$/i.test(path.basename(logoFile, path.extname(logoFile)))
+}
+
+// --dark/--light und --listed[=false]. Ohne Eintrag in logos.json gilt ein Logo als nicht börsennotiert.
+function passesFilter(logoFile, db) {
+    if (args.dark && !isDark(logoFile)) return false
+    if (args.light && isDark(logoFile)) return false
+    if (args.listed !== undefined && Boolean(db[logoKey(logoFile)]?.listed) !== (args.listed === 'true')) return false
+    return true
 }
 
 async function loadLogoDb() {
@@ -460,22 +484,31 @@ function playSound(name) {
 }
 
 process.on('SIGINT', () => {
-    if (currentIndex !== null) console.log(`\nAbgebrochen. Fortsetzen mit: --start ${currentIndex + 1}`)
+    if (currentIndex !== null) console.log(`\nAbgebrochen. ${resumeHint(currentIndex)}`)
     process.exit(130)
 })
 
 async function main() {
+    if (args.dark && args.light) throw new Error('--dark und --light schließen sich aus')
+    if (args.listed !== undefined && !['true', 'false'].includes(args.listed)) {
+        throw new Error(`--listed erwartet nichts, true oder false, nicht "${args.listed}"`)
+    }
+
     // Relative Pfade inkl. Unterordner, z. B. "centered/apple-11.png"
-    const logos = (await fs.readdir(LOGO_DIR, { recursive: true }))
+    const all = (await fs.readdir(LOGO_DIR, { recursive: true }))
         .filter((f) => {
             const base = path.basename(f)
             return !f.split(path.sep).some((p) => p.startsWith('.')) && MIME[path.extname(base).toLowerCase()]
         })
         .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
-    if (!logos.length) throw new Error(`Keine Bilder in ${LOGO_DIR}`)
-    logoSet = new Set(logos)
+    if (!all.length) throw new Error(`Keine Bilder in ${LOGO_DIR}`)
 
     const logoDb = await loadLogoDb()
+    const logos = all.filter((l) => passesFilter(l, logoDb))
+    if (!logos.length) throw new Error(`Keines der ${all.length} Bilder in ${LOGO_DIR} passt zum Filter`)
+    if (FILTER_FLAGS) console.log(`Filter ${FILTER_FLAGS}: ${logos.length} von ${all.length} Bildern`)
+    logoSet = new Set(logos)
+
     const unknown = [...new Set(logos.filter((l) => !metaFor(l, logoDb).known).map(logoKey))]
     if (unknown.length) {
         const shown = unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? ` … (+${unknown.length - 5})` : '')
@@ -549,7 +582,7 @@ async function main() {
 
 main().catch((e) => {
     console.error(`\nFehler: ${e.message}`)
-    if (currentIndex !== null) console.error(`Fortsetzen mit: --start ${currentIndex + 1}`)
+    if (currentIndex !== null) console.error(resumeHint(currentIndex))
     process.exit(1)
 })
 
