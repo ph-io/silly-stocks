@@ -2,6 +2,7 @@
     "Adidas": {
         "name": "Adidas",
         "name_official": "adidas AG",
+        "listed": "XETRA: ADS",
         "keywords": [
             "Sportartikel",
             "Sporting Goods",
@@ -20,6 +21,7 @@
     "Alphabet": {
         "name": "Alphabet",
         "name_official": "Alphabet Inc.",
+        "listed": "NASDAQ: GOOGL / GOOG",
         "keywords": [
             "Holding",
             "Holding Company",
@@ -36,6 +38,7 @@
     "Amazon": {
         "name": "Amazon",
         "name_official": "Amazon.com, Inc.",
+        "listed": "NASDAQ: AMZN",
         "keywords": [
             "Online-Handel",
             "Online Retail",
@@ -53,6 +56,7 @@
     "Amazon Prime Video": {
         "name": "Amazon Prime Video",
         "name_official": "Amazon.com, Inc.",
+        "listed": "NASDAQ: AMZN",
         "keywords": [
             "Amazon",
             "Amazon.com Inc.",
@@ -71,6 +75,7 @@
     "Amazon Web Services": {
         "name": "Amazon Web Services",
         "name_official": "Amazon Web Services, Inc.",
+        "listed": "",
         "keywords": [
             "Amazon",
             "Amazon.com Inc.",
@@ -90,6 +95,7 @@
     "Android": {
         "name": "Android",
         "name_official": "Google LLC",
+        "listed": "",
         "keywords": [
             "Google",
             "Google LLC",
@@ -107,6 +113,7 @@
     "Anthropic": {
         "name": "Anthropic",
         "name_official": "Anthropic, PBC",
+        "listed": "NASDAQ: ANT",
         "keywords": [
             "Künstliche Intelligenz",
             "Artificial Intelligence",
@@ -125,6 +132,7 @@
     "Apple": {
         "name": "Apple",
         "name_official": "Apple Inc.",
+        "listed": "NASDAQ: AAPL",
         "keywords": [
             "Smartphone",
             "Computer",
@@ -141,6 +149,7 @@
     "Audi": {
         "name": "Audi",
         "name_official": "AUDI AG",
+        "listed": "",
         "keywords": [
             "Volkswagen",
             "Volkswagen AG",
@@ -162,6 +171,7 @@
     "Bank of America": {
         "name": "Bank of America",
         "name_official": "Bank of America Corporation",
+        "listed": "NYSE: BAC",
         "keywords": [
             "Bank",
             "Bankwesen",
@@ -180,6 +190,7 @@
     "Berkshire Hathaway": {
         "name": "Berkshire Hathaway",
         "name_official": "Berkshire Hathaway Inc.",
+        "listed": "NYSE: BRK.A / BRK.B",
         "keywords": [
             "Holding",
             "Holding Company",
@@ -198,11 +209,13 @@
     "Bitcoin": {
         "name": "Bitcoin",
         "name_official": "",
+        "listed": "",
         "keywords": ["Kryptowährung", "Cryptocurrency", "Digitale Währung", "Digital Currency", "Blockchain", "Krypto", "Crypto", "Finanzen", "Finance", "Geld", "Money"]
     },
     "Bluesky": {
         "name": "Bluesky",
         "name_official": "Bluesky Social, PBC",
+        "listed": "",
         "keywords": [
             "Soziales Netzwerk",
             "Social Network",
@@ -221,6 +234,7 @@
     "BMW": {
         "name": "BMW",
         "name_official": "Bayerische Motoren Werke AG",
+        "listed": "XETRA: BMW",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -241,6 +255,7 @@
     "Bosch": {
         "name": "Bosch",
         "name_official": "Robert Bosch GmbH",
+        "listed": "",
         "keywords": [
             "Technologiekonzern",
             "Technology Company",
@@ -259,6 +274,7 @@
     "ChatGPT": {
         "name": "ChatGPT",
         "name_official": "OpenAI OpCo, LLC",
+        "listed": "",
         "keywords": [
             "OpenAI",
             "OpenAI Group PBC",
@@ -279,6 +295,7 @@
     "Claude": {
         "name": "Claude",
         "name_official": "Anthropic, PBC",
+        "listed": "NASDAQ: ANT",
         "keywords": [
             "Anthropic",
             "Anthropic PBC",
@@ -298,6 +315,7 @@
     "Coca-Cola": {
         "name": "Coca-Cola",
         "name_official": "The Coca-Cola Company",
+        "listed": "NYSE: KO",
         "keywords": [
             "Getränke",
             "Beverages",
@@ -315,6 +333,7 @@
     "Ethereum": {
         "name": "Ethereum",
         "name_official": "",
+        "listed": "",
         "keywords": [
             "Kryptowährung",
             "Cryptocurrency",
@@ -333,6 +352,7 @@
     "Facebook": {
         "name": "Facebook",
         "name_official": "Meta Platforms, Inc.",
+        "listed": "NASDAQ: META",
         "keywords": [
             "Meta",
             "Meta Platforms Inc.",
@@ -352,6 +372,7 @@
     "Facebook Messenger": {
         "name": "Facebook Messenger",
         "name_official": "Meta Platforms, Inc.",
+        "listed": "NASDAQ: META",
         "keywords": [
             "Meta",
             "Meta Platforms Inc.",
@@ -372,6 +393,7 @@
     "Ferrari": {
         "name": "Ferrari",
         "name_official": "Ferrari N.V.",
+        "listed": "NYSE: RACE / Euronext Milan: RACE",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -391,6 +413,7 @@
     "Ford": {
         "name": "Ford",
         "name_official": "Ford Motor Company",
+        "listed": "NYSE: F",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -409,6 +432,7 @@
     "Google": {
         "name": "Google",
         "name_official": "Google LLC",
+        "listed": "",
         "keywords": [
             "Alphabet",
             "Alphabet Inc.",
@@ -428,6 +452,7 @@
     "Google Cloud": {
         "name": "Google Cloud",
         "name_official": "Google LLC",
+        "listed": "",
         "keywords": [
             "Google",
             "Google LLC",
@@ -448,6 +473,7 @@
     "Google Pay": {
         "name": "Google Pay",
         "name_official": "Google LLC",
+        "listed": "",
         "keywords": [
             "Google",
             "Google LLC",
@@ -468,11 +494,13 @@
     "Harley-Davidson": {
         "name": "Harley-Davidson",
         "name_official": "Harley-Davidson, Inc.",
+        "listed": "NYSE: HOG",
         "keywords": ["Motorradhersteller", "Motorcycle Manufacturer", "Motorrad", "Motorcycle", "Fahrzeuge", "Vehicles", "Zweirad", "Two-Wheeler", "Freizeit", "Leisure"]
     },
     "Heineken": {
         "name": "Heineken",
         "name_official": "Heineken N.V.",
+        "listed": "Euronext Amsterdam: HEIA",
         "keywords": [
             "Heineken Holding",
             "Heineken Holding N.V.",
@@ -491,11 +519,13 @@
     "Honda": {
         "name": "Honda",
         "name_official": "Honda Motor Co., Ltd.",
+        "listed": "TSE: 7267",
         "keywords": ["Autohersteller", "Car Manufacturer", "Auto", "Car", "Fahrzeuge", "Vehicles", "Motorräder", "Motorcycles", "Mobilität", "Mobility", "Motorsport"]
     },
     "HP": {
         "name": "HP",
         "name_official": "HP Inc.",
+        "listed": "NYSE: HPQ",
         "keywords": [
             "Computer",
             "Drucker",
@@ -513,6 +543,7 @@
     "Huawei": {
         "name": "Huawei",
         "name_official": "Huawei Technologies Co., Ltd.",
+        "listed": "",
         "keywords": [
             "Huawei Investment & Holding",
             "Huawei Investment & Holding Co. Ltd.",
@@ -532,6 +563,7 @@
     "IBM": {
         "name": "IBM",
         "name_official": "International Business Machines Corporation",
+        "listed": "NYSE: IBM",
         "keywords": [
             "Informationstechnologie",
             "Information Technology",
@@ -549,6 +581,7 @@
     "ICBC": {
         "name": "ICBC",
         "name_official": "Industrial and Commercial Bank of China Limited",
+        "listed": "SSE: 601398 / HKEX: 1398",
         "keywords": [
             "Bank",
             "Bankwesen",
@@ -566,6 +599,7 @@
     "Instagram": {
         "name": "Instagram",
         "name_official": "Instagram, LLC",
+        "listed": "",
         "keywords": [
             "Meta",
             "Meta Platforms Inc.",
@@ -586,6 +620,7 @@
     "JPMorgan Chase": {
         "name": "JPMorgan Chase",
         "name_official": "JPMorgan Chase & Co.",
+        "listed": "NYSE: JPM",
         "keywords": [
             "Bank",
             "Bankwesen",
@@ -604,6 +639,7 @@
     "Lamborghini": {
         "name": "Lamborghini",
         "name_official": "Automobili Lamborghini S.p.A.",
+        "listed": "",
         "keywords": [
             "Audi",
             "AUDI AG",
@@ -624,6 +660,7 @@
     "LinkedIn": {
         "name": "LinkedIn",
         "name_official": "LinkedIn Corporation",
+        "listed": "",
         "keywords": [
             "Microsoft",
             "Microsoft Corporation",
@@ -645,6 +682,7 @@
     "Mastercard": {
         "name": "Mastercard",
         "name_official": "Mastercard Incorporated",
+        "listed": "NYSE: MA",
         "keywords": [
             "Zahlungsverkehr",
             "Payments",
@@ -661,11 +699,13 @@
     "McDonald's": {
         "name": "McDonald's",
         "name_official": "McDonald's Corporation",
+        "listed": "NYSE: MCD",
         "keywords": ["Fast-Food", "Restaurant", "Schnellrestaurant", "Quick-Service Restaurant", "Restaurantkette", "Restaurant Chain", "Gastronomie", "Food Service", "Burger"]
     },
     "Mercedes-Benz": {
         "name": "Mercedes-Benz",
         "name_official": "Mercedes-Benz Group AG",
+        "listed": "XETRA: MBG",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -684,6 +724,7 @@
     "Meta": {
         "name": "Meta",
         "name_official": "Meta Platforms, Inc.",
+        "listed": "NASDAQ: META",
         "keywords": [
             "Technologiekonzern",
             "Technology Company",
@@ -703,11 +744,13 @@
     "Michelin": {
         "name": "Michelin",
         "name_official": "Compagnie Générale des Établissements Michelin SCA",
+        "listed": "Euronext Paris: ML",
         "keywords": ["Reifenhersteller", "Tire Manufacturer", "Reifen", "Tires", "Autoreifen", "Car Tires", "Mobilität", "Mobility", "Restaurantführer", "Restaurant Guide"]
     },
     "Microsoft": {
         "name": "Microsoft",
         "name_official": "Microsoft Corporation",
+        "listed": "NASDAQ: MSFT",
         "keywords": [
             "Software",
             "Technologiekonzern",
@@ -725,6 +768,7 @@
     "Microsoft Azure": {
         "name": "Microsoft Azure",
         "name_official": "Microsoft Corporation",
+        "listed": "NASDAQ: MSFT",
         "keywords": [
             "Microsoft",
             "Microsoft Corporation",
@@ -743,6 +787,7 @@
     "Monster Energy": {
         "name": "Monster Energy",
         "name_official": "Monster Energy Company",
+        "listed": "",
         "keywords": [
             "Monster Beverage",
             "Monster Beverage Corporation",
@@ -760,6 +805,7 @@
     "NASA": {
         "name": "NASA",
         "name_official": "National Aeronautics and Space Administration",
+        "listed": "",
         "keywords": [
             "Raumfahrtbehörde",
             "Space Agency",
@@ -780,6 +826,7 @@
     "Netflix": {
         "name": "Netflix",
         "name_official": "Netflix, Inc.",
+        "listed": "NASDAQ: NFLX",
         "keywords": [
             "Streaming",
             "Streaming-Dienst",
@@ -797,6 +844,7 @@
     "Nike": {
         "name": "Nike",
         "name_official": "NIKE, Inc.",
+        "listed": "NYSE: NKE",
         "keywords": [
             "Sportartikel",
             "Sporting Goods",
@@ -815,6 +863,7 @@
     "NVIDIA": {
         "name": "NVIDIA",
         "name_official": "NVIDIA Corporation",
+        "listed": "NASDAQ: NVDA",
         "keywords": [
             "Grafikkarten",
             "Graphics Cards",
@@ -831,6 +880,7 @@
     "OpenAI": {
         "name": "OpenAI",
         "name_official": "OpenAI Group PBC",
+        "listed": "",
         "keywords": [
             "Künstliche Intelligenz",
             "Artificial Intelligence",
@@ -848,6 +898,7 @@
     "Oracle": {
         "name": "Oracle",
         "name_official": "Oracle Corporation",
+        "listed": "NYSE: ORCL",
         "keywords": [
             "Software",
             "Datenbank",
@@ -864,6 +915,7 @@
     "Pinterest": {
         "name": "Pinterest",
         "name_official": "Pinterest, Inc.",
+        "listed": "NYSE: PINS",
         "keywords": [
             "Soziales Netzwerk",
             "Social Network",
@@ -881,11 +933,13 @@
     "Pirelli": {
         "name": "Pirelli",
         "name_official": "Pirelli & C. S.p.A.",
+        "listed": "Euronext Milan: PIRC",
         "keywords": ["Reifenhersteller", "Tire Manufacturer", "Reifen", "Tires", "Autoreifen", "Car Tires", "Motorsport", "Formel 1", "Formula One"]
     },
     "Pornhub": {
         "name": "Pornhub",
         "name_official": "Aylo Freesites Ltd.",
+        "listed": "",
         "keywords": [
             "Aylo",
             "Aylo Holdings S.à r.l.",
@@ -904,6 +958,7 @@
     "Porsche": {
         "name": "Porsche",
         "name_official": "Dr. Ing. h.c. F. Porsche AG",
+        "listed": "XETRA: P911",
         "keywords": [
             "Volkswagen",
             "Volkswagen AG",
@@ -923,6 +978,7 @@
     "Puma": {
         "name": "Puma",
         "name_official": "PUMA SE",
+        "listed": "XETRA: PUM",
         "keywords": [
             "Sportartikel",
             "Sporting Goods",
@@ -941,6 +997,7 @@
     "Red Bull": {
         "name": "Red Bull",
         "name_official": "Red Bull GmbH",
+        "listed": "",
         "keywords": [
             "Energy-Drink",
             "Getränke",
@@ -957,6 +1014,7 @@
     "Samsung": {
         "name": "Samsung",
         "name_official": "Samsung Electronics Co., Ltd.",
+        "listed": "KRX: 005930 / 005935",
         "keywords": [
             "Elektronik",
             "Electronics",
@@ -976,11 +1034,13 @@
     "Saudi Aramco": {
         "name": "Saudi Aramco",
         "name_official": "Saudi Arabian Oil Company",
+        "listed": "Tadawul: 2222",
         "keywords": ["Erdöl", "Petroleum", "Erdgas", "Natural Gas", "Energie", "Energy", "Energiekonzern", "Energy Company", "Ölkonzern", "Oil Company", "Rohstoffe", "Commodities"]
     },
     "Shell": {
         "name": "Shell",
         "name_official": "Shell plc",
+        "listed": "LSE: SHEL / Euronext Amsterdam: SHELL",
         "keywords": [
             "Energiekonzern",
             "Energy Company",
@@ -1001,6 +1061,7 @@
     "Spotify": {
         "name": "Spotify",
         "name_official": "Spotify AB",
+        "listed": "",
         "keywords": [
             "Spotify Technology",
             "Spotify Technology S.A.",
@@ -1018,6 +1079,7 @@
     "Suzuki": {
         "name": "Suzuki",
         "name_official": "Suzuki Motor Corporation",
+        "listed": "TSE: 7269",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -1036,11 +1098,13 @@
     "Telegram": {
         "name": "Telegram",
         "name_official": "Telegram Messenger Inc.",
+        "listed": "",
         "keywords": ["Messenger", "Nachrichtendienst", "Messaging Service", "Kommunikation", "Communication", "Instant Messaging", "Chat", "Verschlüsselung", "Encryption"]
     },
     "Tesla": {
         "name": "Tesla",
         "name_official": "Tesla, Inc.",
+        "listed": "NASDAQ: TSLA",
         "keywords": [
             "Elektroauto",
             "Electric Car",
@@ -1061,6 +1125,7 @@
     "TikTok": {
         "name": "TikTok",
         "name_official": "TikTok Ltd.",
+        "listed": "",
         "keywords": [
             "ByteDance",
             "ByteDance Ltd.",
@@ -1082,6 +1147,7 @@
     "Toyota": {
         "name": "Toyota",
         "name_official": "Toyota Motor Corporation",
+        "listed": "TSE: 7203",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -1100,6 +1166,7 @@
     "Visa": {
         "name": "Visa",
         "name_official": "Visa Inc.",
+        "listed": "NYSE: V",
         "keywords": [
             "Zahlungsverkehr",
             "Payments",
@@ -1116,6 +1183,7 @@
     "Vodafone": {
         "name": "Vodafone",
         "name_official": "Vodafone Group Plc",
+        "listed": "LSE: VOD",
         "keywords": [
             "Telekommunikation",
             "Telecommunications",
@@ -1133,6 +1201,7 @@
     "Volkswagen": {
         "name": "Volkswagen",
         "name_official": "Volkswagen AG",
+        "listed": "XETRA: VOW / VOW3",
         "keywords": [
             "Autohersteller",
             "Car Manufacturer",
@@ -1151,6 +1220,7 @@
     "WhatsApp": {
         "name": "WhatsApp",
         "name_official": "WhatsApp LLC",
+        "listed": "",
         "keywords": [
             "Meta",
             "Meta Platforms Inc.",
@@ -1170,6 +1240,7 @@
     "X": {
         "name": "X",
         "name_official": "X Corp.",
+        "listed": "",
         "keywords": [
             "xAI",
             "X.AI Corp.",
@@ -1191,6 +1262,7 @@
     "Xbox": {
         "name": "Xbox",
         "name_official": "Microsoft Corporation",
+        "listed": "NASDAQ: MSFT",
         "keywords": [
             "Microsoft",
             "Microsoft Corporation",
@@ -1212,6 +1284,7 @@
     "Xiaomi": {
         "name": "Xiaomi",
         "name_official": "Xiaomi Corporation",
+        "listed": "HKEX: 1810",
         "keywords": [
             "Smartphones",
             "Elektronik",
@@ -1228,6 +1301,7 @@
     "Yamaha": {
         "name": "Yamaha",
         "name_official": "Yamaha Motor Co., Ltd.",
+        "listed": "TSE: 7272",
         "keywords": [
             "Motorradhersteller",
             "Motorcycle Manufacturer",
@@ -1245,6 +1319,7 @@
     "YouTube": {
         "name": "YouTube",
         "name_official": "YouTube, LLC",
+        "listed": "",
         "keywords": [
             "Google",
             "Google LLC",
