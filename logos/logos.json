@@ -1,0 +1,1266 @@
+{
+    "Adidas": {
+        "name": "Adidas",
+        "name_official": "adidas AG",
+        "keywords": [
+            "Sportartikel",
+            "Sporting Goods",
+            "Sportbekleidung",
+            "Sportswear",
+            "Schuhe",
+            "Footwear",
+            "Mode",
+            "Fashion",
+            "Bekleidung",
+            "Apparel",
+            "Sportmarke",
+            "Sports Brand"
+        ]
+    },
+    "Alphabet": {
+        "name": "Alphabet",
+        "name_official": "Alphabet Inc.",
+        "keywords": [
+            "Holding",
+            "Holding Company",
+            "Technologiekonzern",
+            "Technology Conglomerate",
+            "Internet",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Cloud-Computing",
+            "Online-Werbung",
+            "Online Advertising"
+        ]
+    },
+    "Amazon": {
+        "name": "Amazon",
+        "name_official": "Amazon.com, Inc.",
+        "keywords": [
+            "Online-Handel",
+            "Online Retail",
+            "E-Commerce",
+            "Online-Shop",
+            "Online Store",
+            "Cloud-Computing",
+            "Streaming",
+            "Logistik",
+            "Logistics",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "Amazon Prime Video": {
+        "name": "Amazon Prime Video",
+        "name_official": "Amazon.com, Inc.",
+        "keywords": [
+            "Amazon",
+            "Amazon.com Inc.",
+            "Streaming",
+            "Streaming-Dienst",
+            "Streaming Service",
+            "Filme",
+            "Movies",
+            "Serien",
+            "TV Series",
+            "Unterhaltung",
+            "Entertainment",
+            "Video-on-Demand"
+        ]
+    },
+    "Amazon Web Services": {
+        "name": "Amazon Web Services",
+        "name_official": "Amazon Web Services, Inc.",
+        "keywords": [
+            "Amazon",
+            "Amazon.com Inc.",
+            "Cloud-Computing",
+            "Cloud-Dienste",
+            "Cloud Services",
+            "Rechenzentrum",
+            "Data Center",
+            "IT-Infrastruktur",
+            "IT Infrastructure",
+            "Webhosting",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Software"
+        ]
+    },
+    "Android": {
+        "name": "Android",
+        "name_official": "Google LLC",
+        "keywords": [
+            "Google",
+            "Google LLC",
+            "Betriebssystem",
+            "Operating System",
+            "Smartphone",
+            "Mobilgeräte",
+            "Mobile Devices",
+            "Software",
+            "Open-Source",
+            "Technologie",
+            "Technology"
+        ]
+    },
+    "Anthropic": {
+        "name": "Anthropic",
+        "name_official": "Anthropic, PBC",
+        "keywords": [
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "KI-Unternehmen",
+            "AI Company",
+            "Sprachmodell",
+            "Language Model",
+            "KI-Sicherheit",
+            "AI Safety",
+            "Forschung",
+            "Research",
+            "Technologie",
+            "Technology"
+        ]
+    },
+    "Apple": {
+        "name": "Apple",
+        "name_official": "Apple Inc.",
+        "keywords": [
+            "Smartphone",
+            "Computer",
+            "Elektronik",
+            "Electronics",
+            "Unterhaltungselektronik",
+            "Consumer Electronics",
+            "Software",
+            "Technologiekonzern",
+            "Technology Company",
+            "Tablets"
+        ]
+    },
+    "Audi": {
+        "name": "Audi",
+        "name_official": "AUDI AG",
+        "keywords": [
+            "Volkswagen",
+            "Volkswagen AG",
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Premium-Automobile",
+            "Premium Cars",
+            "Elektromobilität",
+            "Electric Mobility",
+            "Mobilität",
+            "Mobility",
+            "Motorsport"
+        ]
+    },
+    "Bank of America": {
+        "name": "Bank of America",
+        "name_official": "Bank of America Corporation",
+        "keywords": [
+            "Bank",
+            "Bankwesen",
+            "Banking",
+            "Finanzdienstleistungen",
+            "Financial Services",
+            "Finanzen",
+            "Finance",
+            "Kreditkarten",
+            "Credit Cards",
+            "Vermögensverwaltung",
+            "Wealth Management",
+            "Investmentbanking"
+        ]
+    },
+    "Berkshire Hathaway": {
+        "name": "Berkshire Hathaway",
+        "name_official": "Berkshire Hathaway Inc.",
+        "keywords": [
+            "Holding",
+            "Holding Company",
+            "Beteiligungsgesellschaft",
+            "Investment Company",
+            "Versicherung",
+            "Insurance",
+            "Konglomerat",
+            "Conglomerate",
+            "Finanzen",
+            "Finance",
+            "Investitionen",
+            "Investments"
+        ]
+    },
+    "Bitcoin": {
+        "name": "Bitcoin",
+        "name_official": "",
+        "keywords": ["Kryptowährung", "Cryptocurrency", "Digitale Währung", "Digital Currency", "Blockchain", "Krypto", "Crypto", "Finanzen", "Finance", "Geld", "Money"]
+    },
+    "Bluesky": {
+        "name": "Bluesky",
+        "name_official": "Bluesky Social, PBC",
+        "keywords": [
+            "Soziales Netzwerk",
+            "Social Network",
+            "Soziale Medien",
+            "Social Media",
+            "Mikroblogging",
+            "Microblogging",
+            "Online-Plattform",
+            "Online Platform",
+            "Dezentrales Netzwerk",
+            "Decentralized Network",
+            "Kommunikation",
+            "Communication"
+        ]
+    },
+    "BMW": {
+        "name": "BMW",
+        "name_official": "Bayerische Motoren Werke AG",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Motorräder",
+            "Motorcycles",
+            "Premium-Automobile",
+            "Premium Cars",
+            "Mobilität",
+            "Mobility",
+            "Elektromobilität",
+            "Electric Mobility"
+        ]
+    },
+    "Bosch": {
+        "name": "Bosch",
+        "name_official": "Robert Bosch GmbH",
+        "keywords": [
+            "Technologiekonzern",
+            "Technology Company",
+            "Automobilzulieferer",
+            "Automotive Supplier",
+            "Haushaltsgeräte",
+            "Home Appliances",
+            "Elektrowerkzeuge",
+            "Power Tools",
+            "Industrietechnik",
+            "Industrial Technology",
+            "Gebäudetechnik",
+            "Building Technology"
+        ]
+    },
+    "ChatGPT": {
+        "name": "ChatGPT",
+        "name_official": "OpenAI OpCo, LLC",
+        "keywords": [
+            "OpenAI",
+            "OpenAI Group PBC",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "KI-Chatbot",
+            "AI Chatbot",
+            "Chatbot",
+            "Sprachmodell",
+            "Language Model",
+            "KI-Assistent",
+            "AI Assistant",
+            "Textgenerierung",
+            "Text Generation",
+            "Software"
+        ]
+    },
+    "Claude": {
+        "name": "Claude",
+        "name_official": "Anthropic, PBC",
+        "keywords": [
+            "Anthropic",
+            "Anthropic PBC",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "KI-Assistent",
+            "AI Assistant",
+            "KI-Chatbot",
+            "AI Chatbot",
+            "Chatbot",
+            "Sprachmodell",
+            "Language Model",
+            "Textgenerierung",
+            "Text Generation"
+        ]
+    },
+    "Coca-Cola": {
+        "name": "Coca-Cola",
+        "name_official": "The Coca-Cola Company",
+        "keywords": [
+            "Getränke",
+            "Beverages",
+            "Erfrischungsgetränke",
+            "Soft Drinks",
+            "Getränkehersteller",
+            "Beverage Company",
+            "Cola",
+            "Limonade",
+            "Lemonade",
+            "Konsumgüter",
+            "Consumer Goods"
+        ]
+    },
+    "Ethereum": {
+        "name": "Ethereum",
+        "name_official": "",
+        "keywords": [
+            "Kryptowährung",
+            "Cryptocurrency",
+            "Blockchain",
+            "Smart Contracts",
+            "Krypto",
+            "Crypto",
+            "Dezentrale Finanzen",
+            "Decentralized Finance",
+            "Digitale Währung",
+            "Digital Currency",
+            "Finanzen",
+            "Finance"
+        ]
+    },
+    "Facebook": {
+        "name": "Facebook",
+        "name_official": "Meta Platforms, Inc.",
+        "keywords": [
+            "Meta",
+            "Meta Platforms Inc.",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Soziale Medien",
+            "Social Media",
+            "Online-Plattform",
+            "Online Platform",
+            "Kommunikation",
+            "Communication",
+            "Online-Werbung",
+            "Online Advertising",
+            "Internet"
+        ]
+    },
+    "Facebook Messenger": {
+        "name": "Facebook Messenger",
+        "name_official": "Meta Platforms, Inc.",
+        "keywords": [
+            "Meta",
+            "Meta Platforms Inc.",
+            "Nachrichtendienst",
+            "Messaging Service",
+            "Kommunikation",
+            "Communication",
+            "Chat",
+            "Instant Messaging",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Videotelefonie",
+            "Video Calling",
+            "Online-Dienst",
+            "Online Service"
+        ]
+    },
+    "Ferrari": {
+        "name": "Ferrari",
+        "name_official": "Ferrari N.V.",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Sportwagen",
+            "Sports Car",
+            "Luxusautos",
+            "Luxury Cars",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Motorsport",
+            "Formel 1",
+            "Formula One"
+        ]
+    },
+    "Ford": {
+        "name": "Ford",
+        "name_official": "Ford Motor Company",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Nutzfahrzeuge",
+            "Commercial Vehicles",
+            "Mobilität",
+            "Mobility",
+            "Elektromobilität",
+            "Electric Mobility"
+        ]
+    },
+    "Google": {
+        "name": "Google",
+        "name_official": "Google LLC",
+        "keywords": [
+            "Alphabet",
+            "Alphabet Inc.",
+            "Suchmaschine",
+            "Search Engine",
+            "Internet",
+            "Online-Werbung",
+            "Online Advertising",
+            "Cloud-Computing",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Software",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "Google Cloud": {
+        "name": "Google Cloud",
+        "name_official": "Google LLC",
+        "keywords": [
+            "Google",
+            "Google LLC",
+            "Cloud-Computing",
+            "Cloud-Dienste",
+            "Cloud Services",
+            "Rechenzentrum",
+            "Data Center",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "IT-Infrastruktur",
+            "IT Infrastructure",
+            "Software",
+            "Datenanalyse",
+            "Data Analytics"
+        ]
+    },
+    "Google Pay": {
+        "name": "Google Pay",
+        "name_official": "Google LLC",
+        "keywords": [
+            "Google",
+            "Google LLC",
+            "Bezahldienst",
+            "Payment Service",
+            "Mobiles Bezahlen",
+            "Mobile Payment",
+            "Zahlungsverkehr",
+            "Payments",
+            "Digitale Geldbörse",
+            "Digital Wallet",
+            "Finanztechnologie",
+            "Financial Technology",
+            "Kontaktloses Bezahlen",
+            "Contactless Payment"
+        ]
+    },
+    "Harley-Davidson": {
+        "name": "Harley-Davidson",
+        "name_official": "Harley-Davidson, Inc.",
+        "keywords": ["Motorradhersteller", "Motorcycle Manufacturer", "Motorrad", "Motorcycle", "Fahrzeuge", "Vehicles", "Zweirad", "Two-Wheeler", "Freizeit", "Leisure"]
+    },
+    "Heineken": {
+        "name": "Heineken",
+        "name_official": "Heineken N.V.",
+        "keywords": [
+            "Heineken Holding",
+            "Heineken Holding N.V.",
+            "Bier",
+            "Beer",
+            "Brauerei",
+            "Brewery",
+            "Getränke",
+            "Beverages",
+            "Alkohol",
+            "Alcohol",
+            "Getränkehersteller",
+            "Beverage Company"
+        ]
+    },
+    "Honda": {
+        "name": "Honda",
+        "name_official": "Honda Motor Co., Ltd.",
+        "keywords": ["Autohersteller", "Car Manufacturer", "Auto", "Car", "Fahrzeuge", "Vehicles", "Motorräder", "Motorcycles", "Mobilität", "Mobility", "Motorsport"]
+    },
+    "HP": {
+        "name": "HP",
+        "name_official": "HP Inc.",
+        "keywords": [
+            "Computer",
+            "Drucker",
+            "Printers",
+            "Notebooks",
+            "Laptops",
+            "Elektronik",
+            "Electronics",
+            "Informationstechnologie",
+            "Information Technology",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "Huawei": {
+        "name": "Huawei",
+        "name_official": "Huawei Technologies Co., Ltd.",
+        "keywords": [
+            "Huawei Investment & Holding",
+            "Huawei Investment & Holding Co. Ltd.",
+            "Telekommunikation",
+            "Telecommunications",
+            "Smartphones",
+            "Netzwerkausrüster",
+            "Network Equipment",
+            "Elektronik",
+            "Electronics",
+            "Technologiekonzern",
+            "Technology Company",
+            "Mobilfunk",
+            "Mobile Communications"
+        ]
+    },
+    "IBM": {
+        "name": "IBM",
+        "name_official": "International Business Machines Corporation",
+        "keywords": [
+            "Informationstechnologie",
+            "Information Technology",
+            "Computer",
+            "Software",
+            "Cloud-Computing",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "IT-Dienstleistungen",
+            "IT Services",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "ICBC": {
+        "name": "ICBC",
+        "name_official": "Industrial and Commercial Bank of China Limited",
+        "keywords": [
+            "Bank",
+            "Bankwesen",
+            "Banking",
+            "Finanzdienstleistungen",
+            "Financial Services",
+            "Finanzen",
+            "Finance",
+            "Großbank",
+            "Major Bank",
+            "Chinesische Bank",
+            "Chinese Bank"
+        ]
+    },
+    "Instagram": {
+        "name": "Instagram",
+        "name_official": "Instagram, LLC",
+        "keywords": [
+            "Meta",
+            "Meta Platforms Inc.",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Soziale Medien",
+            "Social Media",
+            "Fotos",
+            "Photos",
+            "Videos",
+            "Foto-Plattform",
+            "Photo Platform",
+            "Online-Plattform",
+            "Online Platform",
+            "Influencer"
+        ]
+    },
+    "JPMorgan Chase": {
+        "name": "JPMorgan Chase",
+        "name_official": "JPMorgan Chase & Co.",
+        "keywords": [
+            "Bank",
+            "Bankwesen",
+            "Banking",
+            "Investmentbanking",
+            "Finanzdienstleistungen",
+            "Financial Services",
+            "Finanzen",
+            "Finance",
+            "Kreditkarten",
+            "Credit Cards",
+            "Vermögensverwaltung",
+            "Asset Management"
+        ]
+    },
+    "Lamborghini": {
+        "name": "Lamborghini",
+        "name_official": "Automobili Lamborghini S.p.A.",
+        "keywords": [
+            "Audi",
+            "AUDI AG",
+            "Autohersteller",
+            "Car Manufacturer",
+            "Sportwagen",
+            "Sports Car",
+            "Luxusautos",
+            "Luxury Cars",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Supersportwagen",
+            "Supercar"
+        ]
+    },
+    "LinkedIn": {
+        "name": "LinkedIn",
+        "name_official": "LinkedIn Corporation",
+        "keywords": [
+            "Microsoft",
+            "Microsoft Corporation",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Berufsnetzwerk",
+            "Professional Network",
+            "Karriere",
+            "Career",
+            "Personalwesen",
+            "Human Resources",
+            "Stellensuche",
+            "Job Search",
+            "Online-Plattform",
+            "Online Platform",
+            "Recruiting"
+        ]
+    },
+    "Mastercard": {
+        "name": "Mastercard",
+        "name_official": "Mastercard Incorporated",
+        "keywords": [
+            "Zahlungsverkehr",
+            "Payments",
+            "Kreditkarten",
+            "Credit Cards",
+            "Finanzdienstleistungen",
+            "Financial Services",
+            "Zahlungsdienstleister",
+            "Payment Processor",
+            "Finanztechnologie",
+            "Financial Technology"
+        ]
+    },
+    "McDonald's": {
+        "name": "McDonald's",
+        "name_official": "McDonald's Corporation",
+        "keywords": ["Fast-Food", "Restaurant", "Schnellrestaurant", "Quick-Service Restaurant", "Restaurantkette", "Restaurant Chain", "Gastronomie", "Food Service", "Burger"]
+    },
+    "Mercedes-Benz": {
+        "name": "Mercedes-Benz",
+        "name_official": "Mercedes-Benz Group AG",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Luxusautos",
+            "Luxury Cars",
+            "Mobilität",
+            "Mobility",
+            "Elektromobilität",
+            "Electric Mobility"
+        ]
+    },
+    "Meta": {
+        "name": "Meta",
+        "name_official": "Meta Platforms, Inc.",
+        "keywords": [
+            "Technologiekonzern",
+            "Technology Company",
+            "Soziale Medien",
+            "Social Media",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Virtuelle Realität",
+            "Virtual Reality",
+            "Online-Werbung",
+            "Online Advertising",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Metaverse"
+        ]
+    },
+    "Michelin": {
+        "name": "Michelin",
+        "name_official": "Compagnie Générale des Établissements Michelin SCA",
+        "keywords": ["Reifenhersteller", "Tire Manufacturer", "Reifen", "Tires", "Autoreifen", "Car Tires", "Mobilität", "Mobility", "Restaurantführer", "Restaurant Guide"]
+    },
+    "Microsoft": {
+        "name": "Microsoft",
+        "name_official": "Microsoft Corporation",
+        "keywords": [
+            "Software",
+            "Technologiekonzern",
+            "Technology Company",
+            "Betriebssystem",
+            "Operating System",
+            "Cloud-Computing",
+            "Computer",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Videospiele",
+            "Video Games"
+        ]
+    },
+    "Microsoft Azure": {
+        "name": "Microsoft Azure",
+        "name_official": "Microsoft Corporation",
+        "keywords": [
+            "Microsoft",
+            "Microsoft Corporation",
+            "Cloud-Computing",
+            "Cloud-Dienste",
+            "Cloud Services",
+            "Rechenzentrum",
+            "Data Center",
+            "IT-Infrastruktur",
+            "IT Infrastructure",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Software"
+        ]
+    },
+    "Monster Energy": {
+        "name": "Monster Energy",
+        "name_official": "Monster Energy Company",
+        "keywords": [
+            "Monster Beverage",
+            "Monster Beverage Corporation",
+            "Energy-Drink",
+            "Getränke",
+            "Beverages",
+            "Getränkehersteller",
+            "Beverage Company",
+            "Erfrischungsgetränke",
+            "Soft Drinks",
+            "Dosengetränke",
+            "Canned Drinks"
+        ]
+    },
+    "NASA": {
+        "name": "NASA",
+        "name_official": "National Aeronautics and Space Administration",
+        "keywords": [
+            "Raumfahrtbehörde",
+            "Space Agency",
+            "Raumfahrt",
+            "Spaceflight",
+            "Weltraum",
+            "Space",
+            "Wissenschaft",
+            "Science",
+            "Forschung",
+            "Research",
+            "Luftfahrt",
+            "Aeronautics",
+            "Behörde",
+            "Government Agency"
+        ]
+    },
+    "Netflix": {
+        "name": "Netflix",
+        "name_official": "Netflix, Inc.",
+        "keywords": [
+            "Streaming",
+            "Streaming-Dienst",
+            "Streaming Service",
+            "Filme",
+            "Movies",
+            "Serien",
+            "TV Series",
+            "Unterhaltung",
+            "Entertainment",
+            "Videoplattform",
+            "Video Platform"
+        ]
+    },
+    "Nike": {
+        "name": "Nike",
+        "name_official": "NIKE, Inc.",
+        "keywords": [
+            "Sportartikel",
+            "Sporting Goods",
+            "Sportbekleidung",
+            "Sportswear",
+            "Schuhe",
+            "Footwear",
+            "Sportschuhe",
+            "Athletic Shoes",
+            "Mode",
+            "Fashion",
+            "Sportmarke",
+            "Sports Brand"
+        ]
+    },
+    "NVIDIA": {
+        "name": "NVIDIA",
+        "name_official": "NVIDIA Corporation",
+        "keywords": [
+            "Grafikkarten",
+            "Graphics Cards",
+            "Halbleiter",
+            "Semiconductors",
+            "Chips",
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "Computer",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "OpenAI": {
+        "name": "OpenAI",
+        "name_official": "OpenAI Group PBC",
+        "keywords": [
+            "Künstliche Intelligenz",
+            "Artificial Intelligence",
+            "KI-Unternehmen",
+            "AI Company",
+            "Sprachmodell",
+            "Language Model",
+            "KI-Forschung",
+            "AI Research",
+            "Technologie",
+            "Technology",
+            "Software"
+        ]
+    },
+    "Oracle": {
+        "name": "Oracle",
+        "name_official": "Oracle Corporation",
+        "keywords": [
+            "Software",
+            "Datenbank",
+            "Database",
+            "Cloud-Computing",
+            "IT-Dienstleistungen",
+            "IT Services",
+            "Unternehmenssoftware",
+            "Enterprise Software",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "Pinterest": {
+        "name": "Pinterest",
+        "name_official": "Pinterest, Inc.",
+        "keywords": [
+            "Soziales Netzwerk",
+            "Social Network",
+            "Soziale Medien",
+            "Social Media",
+            "Bilder",
+            "Images",
+            "Ideen",
+            "Ideas",
+            "Online-Plattform",
+            "Online Platform",
+            "Inspiration"
+        ]
+    },
+    "Pirelli": {
+        "name": "Pirelli",
+        "name_official": "Pirelli & C. S.p.A.",
+        "keywords": ["Reifenhersteller", "Tire Manufacturer", "Reifen", "Tires", "Autoreifen", "Car Tires", "Motorsport", "Formel 1", "Formula One"]
+    },
+    "Pornhub": {
+        "name": "Pornhub",
+        "name_official": "Aylo Freesites Ltd.",
+        "keywords": [
+            "Aylo",
+            "Aylo Holdings S.à r.l.",
+            "Erwachsenenunterhaltung",
+            "Adult Entertainment",
+            "Videoplattform",
+            "Video Platform",
+            "Online-Plattform",
+            "Online Platform",
+            "Streaming",
+            "Medien",
+            "Media",
+            "Internet"
+        ]
+    },
+    "Porsche": {
+        "name": "Porsche",
+        "name_official": "Dr. Ing. h.c. F. Porsche AG",
+        "keywords": [
+            "Volkswagen",
+            "Volkswagen AG",
+            "Autohersteller",
+            "Car Manufacturer",
+            "Sportwagen",
+            "Sports Car",
+            "Auto",
+            "Car",
+            "Luxusautos",
+            "Luxury Cars",
+            "Fahrzeuge",
+            "Vehicles",
+            "Motorsport"
+        ]
+    },
+    "Puma": {
+        "name": "Puma",
+        "name_official": "PUMA SE",
+        "keywords": [
+            "Sportartikel",
+            "Sporting Goods",
+            "Sportbekleidung",
+            "Sportswear",
+            "Schuhe",
+            "Footwear",
+            "Mode",
+            "Fashion",
+            "Sportmarke",
+            "Sports Brand",
+            "Bekleidung",
+            "Apparel"
+        ]
+    },
+    "Red Bull": {
+        "name": "Red Bull",
+        "name_official": "Red Bull GmbH",
+        "keywords": [
+            "Energy-Drink",
+            "Getränke",
+            "Beverages",
+            "Getränkehersteller",
+            "Beverage Company",
+            "Extremsport",
+            "Extreme Sports",
+            "Motorsport",
+            "Sportsponsoring",
+            "Sports Sponsorship"
+        ]
+    },
+    "Samsung": {
+        "name": "Samsung",
+        "name_official": "Samsung Electronics Co., Ltd.",
+        "keywords": [
+            "Elektronik",
+            "Electronics",
+            "Unterhaltungselektronik",
+            "Consumer Electronics",
+            "Smartphones",
+            "Halbleiter",
+            "Semiconductors",
+            "Technologiekonzern",
+            "Technology Company",
+            "Haushaltsgeräte",
+            "Home Appliances",
+            "Fernseher",
+            "Televisions"
+        ]
+    },
+    "Saudi Aramco": {
+        "name": "Saudi Aramco",
+        "name_official": "Saudi Arabian Oil Company",
+        "keywords": ["Erdöl", "Petroleum", "Erdgas", "Natural Gas", "Energie", "Energy", "Energiekonzern", "Energy Company", "Ölkonzern", "Oil Company", "Rohstoffe", "Commodities"]
+    },
+    "Shell": {
+        "name": "Shell",
+        "name_official": "Shell plc",
+        "keywords": [
+            "Energiekonzern",
+            "Energy Company",
+            "Erdöl",
+            "Petroleum",
+            "Erdgas",
+            "Natural Gas",
+            "Tankstellen",
+            "Gas Stations",
+            "Energie",
+            "Energy",
+            "Kraftstoffe",
+            "Fuels",
+            "Ölkonzern",
+            "Oil Company"
+        ]
+    },
+    "Spotify": {
+        "name": "Spotify",
+        "name_official": "Spotify AB",
+        "keywords": [
+            "Spotify Technology",
+            "Spotify Technology S.A.",
+            "Musik-Streaming",
+            "Music Streaming",
+            "Streaming",
+            "Musik",
+            "Music",
+            "Podcasts",
+            "Audio",
+            "Hörbücher",
+            "Audiobooks"
+        ]
+    },
+    "Suzuki": {
+        "name": "Suzuki",
+        "name_official": "Suzuki Motor Corporation",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Motorräder",
+            "Motorcycles",
+            "Kleinwagen",
+            "Compact Car",
+            "Mobilität",
+            "Mobility"
+        ]
+    },
+    "Telegram": {
+        "name": "Telegram",
+        "name_official": "Telegram Messenger Inc.",
+        "keywords": ["Messenger", "Nachrichtendienst", "Messaging Service", "Kommunikation", "Communication", "Instant Messaging", "Chat", "Verschlüsselung", "Encryption"]
+    },
+    "Tesla": {
+        "name": "Tesla",
+        "name_official": "Tesla, Inc.",
+        "keywords": [
+            "Elektroauto",
+            "Electric Car",
+            "Autohersteller",
+            "Car Manufacturer",
+            "Elektromobilität",
+            "Electric Mobility",
+            "Fahrzeuge",
+            "Vehicles",
+            "Energiespeicher",
+            "Energy Storage",
+            "Solarenergie",
+            "Solar Energy",
+            "Technologiekonzern",
+            "Technology Company"
+        ]
+    },
+    "TikTok": {
+        "name": "TikTok",
+        "name_official": "TikTok Ltd.",
+        "keywords": [
+            "ByteDance",
+            "ByteDance Ltd.",
+            "Soziale Medien",
+            "Social Media",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Kurzvideos",
+            "Short Videos",
+            "Videoplattform",
+            "Video Platform",
+            "Online-Plattform",
+            "Online Platform",
+            "Influencer",
+            "Unterhaltung",
+            "Entertainment"
+        ]
+    },
+    "Toyota": {
+        "name": "Toyota",
+        "name_official": "Toyota Motor Corporation",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Hybridfahrzeuge",
+            "Hybrid Vehicles",
+            "Mobilität",
+            "Mobility",
+            "Elektromobilität",
+            "Electric Mobility"
+        ]
+    },
+    "Visa": {
+        "name": "Visa",
+        "name_official": "Visa Inc.",
+        "keywords": [
+            "Zahlungsverkehr",
+            "Payments",
+            "Kreditkarten",
+            "Credit Cards",
+            "Zahlungsdienstleister",
+            "Payment Processor",
+            "Finanzdienstleistungen",
+            "Financial Services",
+            "Finanztechnologie",
+            "Financial Technology"
+        ]
+    },
+    "Vodafone": {
+        "name": "Vodafone",
+        "name_official": "Vodafone Group Plc",
+        "keywords": [
+            "Telekommunikation",
+            "Telecommunications",
+            "Mobilfunk",
+            "Mobile Communications",
+            "Mobilfunkanbieter",
+            "Mobile Network Operator",
+            "Internet",
+            "Festnetz",
+            "Landline",
+            "Breitband",
+            "Broadband"
+        ]
+    },
+    "Volkswagen": {
+        "name": "Volkswagen",
+        "name_official": "Volkswagen AG",
+        "keywords": [
+            "Autohersteller",
+            "Car Manufacturer",
+            "Auto",
+            "Car",
+            "Fahrzeuge",
+            "Vehicles",
+            "Automobilkonzern",
+            "Automotive Group",
+            "Mobilität",
+            "Mobility",
+            "Elektromobilität",
+            "Electric Mobility"
+        ]
+    },
+    "WhatsApp": {
+        "name": "WhatsApp",
+        "name_official": "WhatsApp LLC",
+        "keywords": [
+            "Meta",
+            "Meta Platforms Inc.",
+            "Messenger",
+            "Nachrichtendienst",
+            "Messaging Service",
+            "Kommunikation",
+            "Communication",
+            "Instant Messaging",
+            "Chat",
+            "Verschlüsselung",
+            "Encryption",
+            "Videotelefonie",
+            "Video Calling"
+        ]
+    },
+    "X": {
+        "name": "X",
+        "name_official": "X Corp.",
+        "keywords": [
+            "xAI",
+            "X.AI Corp.",
+            "Soziales Netzwerk",
+            "Social Network",
+            "Soziale Medien",
+            "Social Media",
+            "Mikroblogging",
+            "Microblogging",
+            "Kurznachrichten",
+            "Short Messages",
+            "Online-Plattform",
+            "Online Platform",
+            "Nachrichten",
+            "News",
+            "Twitter"
+        ]
+    },
+    "Xbox": {
+        "name": "Xbox",
+        "name_official": "Microsoft Corporation",
+        "keywords": [
+            "Microsoft",
+            "Microsoft Corporation",
+            "Spielekonsole",
+            "Game Console",
+            "Videospiele",
+            "Video Games",
+            "Gaming",
+            "Konsole",
+            "Console",
+            "Unterhaltungselektronik",
+            "Consumer Electronics",
+            "Spiele",
+            "Games",
+            "Computerspiele",
+            "Computer Games"
+        ]
+    },
+    "Xiaomi": {
+        "name": "Xiaomi",
+        "name_official": "Xiaomi Corporation",
+        "keywords": [
+            "Smartphones",
+            "Elektronik",
+            "Electronics",
+            "Unterhaltungselektronik",
+            "Consumer Electronics",
+            "Smart-Home",
+            "Technologiekonzern",
+            "Technology Company",
+            "Haushaltsgeräte",
+            "Home Appliances"
+        ]
+    },
+    "Yamaha": {
+        "name": "Yamaha",
+        "name_official": "Yamaha Motor Co., Ltd.",
+        "keywords": [
+            "Motorradhersteller",
+            "Motorcycle Manufacturer",
+            "Motorräder",
+            "Motorcycles",
+            "Motorroller",
+            "Scooters",
+            "Außenborder",
+            "Outboard Motors",
+            "Fahrzeuge",
+            "Vehicles",
+            "Motorsport"
+        ]
+    },
+    "YouTube": {
+        "name": "YouTube",
+        "name_official": "YouTube, LLC",
+        "keywords": [
+            "Google",
+            "Google LLC",
+            "Videoplattform",
+            "Video Platform",
+            "Streaming",
+            "Soziale Medien",
+            "Social Media",
+            "Videos",
+            "Online-Plattform",
+            "Online Platform",
+            "Unterhaltung",
+            "Entertainment",
+            "Musikvideos",
+            "Music Videos"
+        ]
+    }
+}
+
