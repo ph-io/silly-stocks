@@ -5,9 +5,9 @@ description: Neue App-Store-Screenshots (PNG) in silly-stocks/screenshots mit Me
 
 # Neue Screenshots mit Metadaten versehen
 
-Ordner: `/Users/p/Desktop/Projekte/silly-stocks/screenshots` (in der Shell `$HOME/mnt/screenshots`, vorher mit `ls $HOME/mnt` prüfen; fehlt er, `device_request_folder_access`). Er enthält die Unterordner `App Store mit Header` und `App Store ohne Header`. Stand 26.11.2026: 135 und 454 PNGs, jede App genau einmal (589 verschiedene Titel). Dateinamen der bearbeiteten Dateien: App-Name, Leerzeichen meist als Bindestrich, Endung `.PNG` (`ABOUT-YOU.PNG`, `Pokémon-GO.PNG`). Neue Dateien heißen zunächst `IMG_xxxx.PNG`. Umbenannt wird nur auf Wunsch des Nutzers.
+Ordner: `/Users/p/Desktop/Projekte/silly-stocks/screenshots` (in der Shell `$HOME/mnt/screenshots`, vorher mit `ls $HOME/mnt` prüfen; fehlt er, `device_request_folder_access`). Er enthält die Unterordner `App Store mit Header` und `App Store ohne Header`. Stand 26.11.2026: 135 und 454 PNGs, jede App genau einmal (589 verschiedene Titel). Dateinamen der bearbeiteten Dateien: App-Name, Leerzeichen meist als Bindestrich, Endung `.PNG` (`ABOUT-YOU.PNG`, `Pokémon-GO.PNG`). Neue Dateien heißen zunächst `IMG_xxxx.PNG` und werden im selben Durchgang umbenannt (Abschnitt 1 und Abschnitt 4, Schritt 7). Das Umbenennen gehört zur Aufgabe, der Nutzer erwartet es ohne Nachfrage.
 
-Aufgabe je neuem Screenshot: erkennen, welche App er zeigt, und in den Metadaten den Titel sowie die Stichwörter setzen. Sonst ändert sich nichts an der Datei.
+Aufgabe je neuem Screenshot: erkennen, welche App er zeigt, in den Metadaten den Titel sowie die Stichwörter setzen und die Datei umbenennen. Sonst ändert sich nichts an der Datei.
 
 ## 1. Felder
 
@@ -23,6 +23,7 @@ Die Metadaten stehen als XMP im PNG (Chunk `iTXt`, Schlüssel `XML:com.adobe.xmp
 - **Titel** ist nur der App-Name, so wie die App in der App oder im App Store heißt, in üblicher Schreibweise: `ABOUT YOU`, `Pokémon GO`, `PSG Official`, `VfL Wolfsburg to go`. Keine Beschreibung des Inhalts. Der Titel steht auch in den Stichwörtern (bekannte Ausnahme: `Jobsuche.PNG`, Titel „Jobsuche – Jobportal der BA“, Stichwort „Jobsuche“).
 - **Gegenstand** ist die App, deren Inhalt der Screenshot zeigt. Sponsoren, Werbebanner, Partner, die App-Store-Oberfläche und Systemelemente (Statusleiste, Apple, iOS) sind nicht der Gegenstand und kommen weder in den Titel noch in die Stichwörter. Im ersten Durchgang waren so Sponsoren und Werbung als App eingetragen worden (Beispiel: FC Bayern München und Telekom).
 - **Dateiname nicht als Beweis nehmen.** Immer das Bild ansehen. Auch bei sprechenden Namen kann der Inhalt eine andere App zeigen.
+- **Dateiname neu vergeben.** Der Name ist der kurze, gängige Markenname, nicht der volle Titel. Bei 507 von 606 Dateien (Stand 29.11.2026) ist er der Titel mit Bindestrichen statt Leerzeichen, bei den übrigen die gekürzte Form. Zusätze wie „Mein“, „Meine“, „App“, „Mobile“, „Workplace“ und Untertitel entfallen, wenn sie nicht zum Namen gehören (`Meine AOK` → `AOK`, `DAK App` → `DAK`, `Steam Mobile` → `Steam`, `Zoom Workplace` → `Zoom`, aber `Meine-Apotheke`). Leerzeichen werden zu Bindestrichen (`Shop-Apotheke`, `Proton-VPN`), die Schreibweise der Marke bleibt (`easyApotheke`, `HORNBACH`, `NordVPN`), Punkte und Sonderzeichen entfallen (`1-FC-Köln`, `FC-St-Pauli`), Umlaute bleiben, die Endung ist `.PNG`. Der Name muss im Ordner frei sein (Vergleich in NFC, ohne Groß-/Kleinschreibung). Die Datei bleibt in ihrem Unterordner. Am 29.11.2026 vergeben: `Avast`, `Norton-360`, `McAfee`, `Avira`, `AVG`, `Würth` (Titel „Würth Deutschland Classic“), `XXXLutz` (Titel „Mein XXXLutz“), `Globus-Baumarkt`, `Hagebau`.
 
 ## 2. Stichwörter
 
@@ -77,8 +78,9 @@ Bereits geklärte Fälle, Stand 26.11.2026 (bei neuen Apps derselben Marken trot
 4. **Stichwortliste bauen und prüfen.** `T.kw(namen, begriffe)` baut die Liste, `T.check(liste, anzahl_begriffe)` prüft Duplikate, Kommas, Verbotswörter und die Zahl 5 bis 10. Fehler beheben, bis die Liste leer ist.
 5. **Sichern.** `T.backup(dateien, pfad)` legt die rohe XMP-Struktur der betroffenen Dateien in `screenshots/metadaten-backup-<Datum>-<Anlass>.json` ab (Schema `{"Ordner/Datei.PNG": "<XMP-Text>"}`).
 6. **Probelauf und Schreiben.** `T.write_meta(pfad, titel, liste)` ohne `apply=True` prüft alles im Speicher, mit `apply=True` schreibt es. Die Funktion ersetzt nur den XMP-Chunk, rechnet die CRC neu, lässt alle anderen Chunks byte-identisch, setzt die Änderungszeit der Datei zurück und liest zur Kontrolle neu ein, auch als Bild mit PIL. Fehlt ein Feld, wird es ergänzt. Hat die Datei gar keinen XMP-Chunk, bricht die Funktion ab. Dann den Nutzer fragen.
-7. **Kontrolle.** `T.check_all()` erneut ausführen. Es darf nur noch `Jobsuche.PNG` erscheinen.
-8. **Antworten** (Abschnitt 6).
+7. **Umbenennen.** Zielnamen nach Abschnitt 1 festlegen und vorher prüfen, dass sie im Ordner frei sind. Dann mit `os.rename` im selben Ordner umbenennen (`rm` wird dafür nicht gebraucht). Danach Größe, Änderungszeit und gelesene Metadaten gegen den Zustand vor dem Umbenennen prüfen. Das Backup behält die alten Namen, die Zuordnung alt → neu kommt in die Antwort.
+8. **Kontrolle.** `T.check_all()` erneut ausführen. Es darf nur noch `Jobsuche.PNG` erscheinen. Außerdem prüfen, dass keine Datei `IMG_*` mehr übrig ist.
+9. **Antworten** (Abschnitt 6).
 
 ## 5. Code
 
@@ -225,7 +227,7 @@ T.write_meta(T.ROOT + '/' + f, 'Netflix', liste, apply=True)   # schreiben
 
 ## 6. Antwort an den Nutzer
 
-Knapp und auf Deutsch, ohne Fazit. Je Datei: Dateiname, erkannte App, gesetzter Titel. Dazu die getroffenen Annahmen, unsichere Zuordnungen, Namen und Eigentümer ohne Beleg, bewusst weggelassene Namen. Die Quellen als Links. Bei vielen Dateien die Liste der geschriebenen Stichwörter als `.md` per `SendUserFile` schicken. Backup-Datei nennen.
+Knapp und auf Deutsch, ohne Fazit. Je Datei: alter und neuer Dateiname, erkannte App, gesetzter Titel. Dazu die getroffenen Annahmen, unsichere Zuordnungen, Namen und Eigentümer ohne Beleg, bewusst weggelassene Namen. Die Quellen als Links. Bei vielen Dateien die Liste der geschriebenen Stichwörter als `.md` per `SendUserFile` schicken. Backup-Datei nennen.
 
 ## Hinweise zur Shell-VM
 
