@@ -11,7 +11,7 @@ Projekt: `/Users/p/Desktop/Projekte/silly-stocks` (in der Shell `$HOME/mnt/silly
 | --- | --- |
 | `logos/src` | SVG-Quellen, in Git. Auch die erzeugten `_dark.svg` liegen hier. |
 | `logos/output` | Erzeugte SVGs und PNGs, nicht in Git. |
-| `logos/logos.json` | Stammdaten je Marke. Stand 29.11.2026 liest kein Script die Datei. |
+| `logos/logos.json` | Stammdaten je Marke. `shooter.mjs` (`yarn shoot`) findet den Eintrag über den Dateinamen. Es schreibt `name` und `keywords` in die Metadaten und filtert mit `--listed` nach `listed`. |
 | `logo-variants.mjs` | Erzeugt Dunkelvarianten und PNGs (`yarn logos`). |
 
 Das Fotografieren (`yarn shoot`) braucht Kamera, iPhone und den Mac des Nutzers und gehört nicht zu dieser Aufgabe.
@@ -32,7 +32,7 @@ Format: `Marke_Num.svg`, Dunkelvariante `Marke_Num_dark.svg`.
 
 1. Gibt es zu einer `Marke_Num.svg` keine `Marke_Num_dark.svg`, erzeugt das Script sie per Helligkeitsumkehr und speichert sie in `logos/src`. Eine vorhandene Dunkeldatei bleibt unverändert.
 2. Es erweitert die Fläche auf 1206×2622 px in den Layouts `centered`, `top` und `rotated`, weiß für hell und schwarz für dunkel.
-3. Es rendert PNGs nach `logos/output/png`.
+3. Es rendert PNGs nach `logos/output/png`. Alte Dateien dort löscht es nicht. Nach Umbenennungen den Ordner vorher leeren, sonst liegen Logos doppelt darin.
 
 Den Befehl führt der Nutzer auf dem Mac aus. In der Shell-VM läuft er nicht: yarn fehlt, und `node_modules` enthält nur macOS-Binaries (darwin-arm64). Die erzeugten `_dark.svg` sind neue, noch nicht committete Dateien. Sieht eine Umkehrung schlecht aus, braucht die Marke eine eigene `_dark.svg`.
 

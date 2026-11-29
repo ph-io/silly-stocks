@@ -11,7 +11,6 @@ yarn install
 ```
 
 Für `yarn tag` außerdem: eingeloggte `claude` CLI.
-```
 
 iPhone-App zur Anzeige: `ios/SillyStocksApp.xcodeproj` (Safari geht zum Testen auch).
 
@@ -42,13 +41,18 @@ Die Fotos landen in `ingest/` und sind fortlaufend nummeriert, zum Beispiel `000
 --shots <n>        Aufnahmen pro Logo                          [1]
 --settle <ms>      Wartezeit nach Anzeige vor dem Auslösen      [800]
 --fit <cover|contain>  Darstellung auf dem iPhone              [cover]
+--dark / --light   Nur Dark-Versionen (Name endet auf _dark) bzw. nur helle
+--listed           Nur börsennotierte Firmen (listed in logos.json gesetzt)
+--listed=false     Nur nicht börsennotierte, auch Bilder ohne Eintrag in logos.json
 --port <n>         Port des Webservers                         [8080]
 --embed            XMP in die CR3 schreiben statt Sidecar
 --dry-run          Ohne Kamera
 --no-pause         Vor dem Start nicht auf Enter warten
 ```
 
-Beispiel: `yarn shoot --start 42 --shots 2`
+Beispiel: `yarn shoot --start 42 --shots 2` oder `yarn shoot --listed --light`
+
+Mit Filter zählt `--start` in der gefilterten Liste. Zum Fortsetzen dieselben Filter wieder angeben. Der Hinweis beim Abbruch nennt sie mit.
 
 Optionen für `yarn logos`: `--width 1206 --height 2622 --logo 1072`
 

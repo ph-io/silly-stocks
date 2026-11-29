@@ -105,9 +105,9 @@ function metaFor(logoFile, db) {
     return { title: path.basename(logoFile, path.extname(logoFile)), keywords: [], known: false }
 }
 
-// Dark-Version: Name endet auf _dark (logo-variants.mjs) oder -dark (ältere Exporte in logos/output/png).
+// Dark-Version: Name endet auf _dark (wie von logo-variants.mjs erzeugt).
 function isDark(logoFile) {
-    return /[_-]dark$/i.test(path.basename(logoFile, path.extname(logoFile)))
+    return /_dark$/.test(path.basename(logoFile, path.extname(logoFile)))
 }
 
 // --dark/--light und --listed[=false]. Ohne Eintrag in logos.json gilt ein Logo als nicht börsennotiert.
@@ -494,7 +494,7 @@ async function main() {
         throw new Error(`--listed erwartet nichts, true oder false, nicht "${args.listed}"`)
     }
 
-    // Relative Pfade inkl. Unterordner, z. B. "centered/apple-11.png"
+    // Relative Pfade inkl. Unterordner, z. B. "centered/Apple_1.png"
     const all = (await fs.readdir(LOGO_DIR, { recursive: true }))
         .filter((f) => {
             const base = path.basename(f)
