@@ -3,7 +3,10 @@
 //
 // Zeigt Logos nacheinander im Vollbild auf dem iPhone an, löst die Kamera per
 // gphoto2 aus, lädt die RAW-Datei fortlaufend nummeriert (z. B. 0001.CR3)
-// auf den Mac und schreibt den Logonamen als Titel und Beschreibung in eine XMP-Datei.
+// auf den Mac und schreibt Name und Keywords des Logos aus logos/logos.json in die
+// Metadaten (Titel, Beschreibung, Stichwörter), per Sidecar-XMP oder mit --embed in die Datei.
+// Der Eintrag wird über den Dateinamen gefunden (Marke_Num.png, Marke_Num_dark.png).
+// Ohne Eintrag (z. B. bei Screenshots) bleibt der Dateiname als Titel und Beschreibung.
 //
 // Anzeige auf dem iPhone: am besten über die App "Shooter" (ios/SillyStocksApp.xcodeproj),
 // die ohne Statusleiste und Home-Indikator läuft. Safari geht zum Testen auch.
@@ -26,7 +29,7 @@
 //   --shots <n>       Aufnahmen pro Logo                                   [1]
 //   --settle <ms>     Wartezeit nach Bildanzeige vor dem Auslösen          [800]
 //   --fit <cover|contain>  Darstellung auf dem iPhone                      [cover]
-//   --embed           XMP per exiftool in die CR3 schreiben statt Sidecar-Datei
+//   --embed           Metadaten per exiftool in die CR3 schreiben statt Sidecar-Datei
 //   --dry-run         Ohne Kamera: nur Anzeige auf dem iPhone durchtesten
 //   --no-pause        Vor dem Start nicht auf Enter warten
 
@@ -38,6 +41,7 @@ import os from 'node:os'
 import { spawn } from 'node:child_process'
 import readline from 'node:readline/promises'
 import { parseArgs } from 'node:util'
+import { fileURLToPath } from 'node:url'
 
 const { values: args, positionals } = parseArgs({
     allowPositionals: true,
@@ -72,9 +76,38 @@ const MIME = {
     '.webp': 'image/webp',
 }
 
-// Text, der in Titel und Beschreibung landet: Dateiname des Logos ohne Endung.
-function captionFor(logoFile) {
-    return path.basename(logoFile, path.extname(logoFile))
+const LOGOS_JSON = fileURLToPath(new URL('./logos/logos.json', import.meta.url))
+
+// Dateiname des Logos ohne Ordner, Endung, "_dark" und laufende Nummer = Schlüssel in logos.json.
+// "centered/McDonald's_2_dark.png" -> "McDonald's"
+function logoKey(logoFile) {
+    return path.basename(logoFile, path.extname(logoFile)).replace(/_dark$/, '').replace(/_\d+$/, '')
+}
+
+// Titel, Beschreibung und Keywords für ein Logo. Ohne Eintrag in logos.json: Dateiname, keine Keywords.
+function metaFor(logoFile, db) {
+    const entry = db[logoKey(logoFile)]
+    if (entry?.name) {
+        const keywords = (Array.isArray(entry.keywords) ? entry.keywords : []).map((k) => String(k).trim()).filter(Boolean)
+        return { title: entry.name, keywords, known: true }
+    }
+    return { title: path.basename(logoFile, path.extname(logoFile)), keywords: [], known: false }
+}
+
+async function loadLogoDb() {
+    let raw
+    try {
+        raw = await fs.readFile(LOGOS_JSON, 'utf8')
+    } catch (e) {
+        if (e.code !== 'ENOENT') throw e
+        console.warn(`Warnung: ${LOGOS_JSON} fehlt, als Titel dient der Dateiname, Keywords entfallen.`)
+        return {}
+    }
+    try {
+        return JSON.parse(raw)
+    } catch (e) {
+        throw new Error(`${LOGOS_JSON} ist kein gültiges JSON: ${e.message}`)
+    }
 }
 
 // ---------------------------------------------------------------- Hilfsfunktionen
@@ -371,8 +404,15 @@ function xmlEscape(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-function buildXmp(text) {
-    const t = xmlEscape(text)
+// Titel und Beschreibung = Name, dc:subject = Keywords. photoshop:Headline wie bisher = Name.
+function buildXmp({ title, keywords }) {
+    const t = xmlEscape(title)
+    const subject = keywords.length
+        ? `
+   <dc:subject>
+    <rdf:Bag>${keywords.map((k) => `<rdf:li>${xmlEscape(k)}</rdf:li>`).join('')}</rdf:Bag>
+   </dc:subject>`
+        : ''
     return `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -385,7 +425,7 @@ function buildXmp(text) {
    </dc:title>
    <dc:description>
     <rdf:Alt><rdf:li xml:lang="x-default">${t}</rdf:li></rdf:Alt>
-   </dc:description>
+   </dc:description>${subject}
   </rdf:Description>
  </rdf:RDF>
 </x:xmpmeta>
@@ -393,13 +433,19 @@ function buildXmp(text) {
 `
 }
 
-async function writeMeta(file, text) {
+async function writeMeta(file, info) {
     if (args.embed) {
-        await run('exiftool', ['-overwrite_original', '-m', `-XMP-photoshop:Headline=${text}`, `-XMP-dc:Title=${text}`, `-XMP-dc:Description=${text}`, file])
+        const tags = [
+            `-XMP-photoshop:Headline=${info.title}`,
+            `-XMP-dc:Title=${info.title}`,
+            `-XMP-dc:Description=${info.title}`,
+            ...info.keywords.map((k) => `-XMP-dc:Subject=${k}`),
+        ]
+        await run('exiftool', ['-overwrite_original', '-m', ...tags, file])
         return file
     }
     const sidecar = file.replace(/\.[^.]+$/, '') + '.xmp'
-    await fs.writeFile(sidecar, buildXmp(text), 'utf8')
+    await fs.writeFile(sidecar, buildXmp(info), 'utf8')
     return sidecar
 }
 
@@ -428,6 +474,13 @@ async function main() {
         .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
     if (!logos.length) throw new Error(`Keine Bilder in ${LOGO_DIR}`)
     logoSet = new Set(logos)
+
+    const logoDb = await loadLogoDb()
+    const unknown = [...new Set(logos.filter((l) => !metaFor(l, logoDb).known).map(logoKey))]
+    if (unknown.length) {
+        const shown = unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? ` … (+${unknown.length - 5})` : '')
+        console.warn(`Warnung: ${unknown.length} Name(n) ohne Eintrag in logos.json, Dateiname als Titel, keine Keywords: ${shown}`)
+    }
 
     const startIdx = Math.min(Math.max(1, Number(args.start)), logos.length) - 1
     await fs.mkdir(OUT_DIR, { recursive: true })
@@ -466,7 +519,7 @@ async function main() {
     for (let i = startIdx; i < logos.length; i++) {
         currentIndex = i
         const logo = logos[i]
-        const caption = captionFor(logo)
+        const info = metaFor(logo, logoDb)
         console.log(`\n[${i + 1}/${logos.length}] ${logo}`)
 
         await showAndWait(logo)
@@ -480,9 +533,9 @@ async function main() {
             }
             const files = await captureWithRetry()
             for (const f of files) {
-                const meta = await writeMeta(f, caption)
+                const meta = await writeMeta(f, info)
                 await fs.appendFile(log, `${new Date().toISOString()};${i + 1};${logo};${path.basename(f)}\n`)
-                console.log(`  ${path.basename(f)}  ->  ${path.basename(meta)}  "${caption}"`)
+                console.log(`  ${path.basename(f)}  ->  ${path.basename(meta)}  "${info.title}"  (${info.keywords.length} Keywords)`)
             }
         }
     }

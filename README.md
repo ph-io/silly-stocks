@@ -32,7 +32,7 @@ Ein anderer Bildordner geht als Argument: `yarn shoot logos/output/png/centered`
 
 Zu Beginn und am Ende des Durchlaufs spielt der Mac einen Ton.
 
-Die Fotos landen in `ingest/` und sind fortlaufend nummeriert, zum Beispiel `0001.CR3` mit `0001.xmp`. Titel und Beschreibung im XMP sind der Logoname. `ingest/shots.csv` hält fest, welches Logo zu welcher Datei gehört.
+Die Fotos landen in `ingest/` und sind fortlaufend nummeriert, zum Beispiel `0001.CR3` mit `0001.xmp`. Titel und Beschreibung im XMP sind der Name aus `logos/logos.json`, die Keywords landen in `dc:subject`. Ohne Eintrag in der JSON (z. B. bei Screenshots) steht der Dateiname als Titel und Beschreibung, Keywords entfallen. `ingest/shots.csv` hält fest, welches Logo zu welcher Datei gehört.
 
 ## Optionen für `yarn shoot`
 
