@@ -10,8 +10,8 @@
 //   3. Beschriften: je App nur einmal. Vorhandene Metadaten haben Vorrang – aus screenshots/App Store
 //      ohne/mit Header und aus früheren Läufen in Apps. Nur unbekannte Apps beschriftet Claude nach
 //      skills/beschriftung.md.
-//   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island) durch die der Base ersetzen,
-//      Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
+//   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island), Seitenpunkte und Dock durch
+//      die der Base ersetzen, Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
 //      verschieben und erst dann das Original in Neu löschen.
 //
 // Schlägt ein Schritt fehl, bleibt das Original unverändert in Neu.
@@ -330,7 +330,7 @@ async function prepare(file, bases) {
     return { file, mode, pos: position(box), jpeg: await sharp(img, RAW).extract(crop).jpeg({ quality: 90 }).toBuffer() }
 }
 
-// Schritt 4: Kopfzeile ersetzen, schreiben, prüfen, nach Apps verschieben, Original löschen.
+// Schritt 4: Kopfzeile, Seitenpunkte und Dock ersetzen, schreiben, prüfen, nach Apps verschieben, Original löschen.
 async function write({ file, mode, pos }, meta, bases) {
     const src = path.join(IN, file)
     const name = `${meta.file}_${pos}_${mode}.png`
@@ -338,6 +338,7 @@ async function write({ file, mode, pos }, meta, bases) {
 
     const out = Buffer.from(await load(src))
     bases[mode].copy(out, 0, 0, CUT * W * 4)
+    bases[mode].copy(out, GRID_BOTTOM * W * 4, GRID_BOTTOM * W * 4) // Seitenpunkte und Dock
 
     const tmp = path.join(IN, `.tmp-${name}`) // Punkt: wird beim nächsten Lauf nicht als neuer Screenshot gelesen
     try {
