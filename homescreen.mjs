@@ -43,7 +43,7 @@ const GRID_BOTTOM = 2120 // darunter Seitenpunkte (ab Zeile 2127) und Dock
 const DIFF = 24 // Summe |ΔR|+|ΔG|+|ΔB|, ab der ein Pixel als geändert gilt
 const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
 const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
-const MODEL = 'sonnet' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
+const MODEL = 'opus' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
 const EFFORT = 'medium' // low, medium, high, xhigh, max
 
 const RECOGNIZE_SCHEMA = {
