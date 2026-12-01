@@ -97,27 +97,22 @@ async function readMeta(files) {
     return lines.join('\n')
 }
 
+// Gemeinsame Beschriftungsregeln aller Scripts und Skills, ohne YAML-Kopf.
+const RULES = (await fs.readFile(new URL('./skills/beschriftung.md', import.meta.url), 'utf8')).replace(/^---\n[\s\S]*?\n---\n/, '')
+
 // Feste Regeln als System-Prompt: ersetzt den langen Claude-Code-Prompt und ist für alle Bilder gleich (Cache).
-const SYSTEM_PROMPT = `Du verschlagwortest Fotos für eine Bildagentur (redaktionelle Nutzung). Jedes Foto zeigt einen Bildschirm, ein Gerät oder ein Objekt mit dem Logo einer App, Marke oder Firma.
+const SYSTEM_PROMPT = `Du verschlagwortest Fotos für eine Bildagentur (redaktionelle Nutzung). Jedes Foto zeigt einen Bildschirm, ein Gerät oder ein Objekt mit dem Logo einer oder mehrerer Apps, Marken oder Firmen.
 
-1. Erkenne alle Apps/Firmen/Marken auf dem Bild. Reihenfolge: von links nach rechts, dann von oben nach unten.
-2. Bildunterschrift: nur die Namen, wie sie gängig geschrieben werden. Mehrere durch Komma getrennt, die letzten beiden mit „und“.
-3. Keywords, für jede erkannte App/Firma/Marke:
-   - der gängige Name
-   - der offizielle Firmenname, falls er abweicht
-   - die Muttergesellschaft (gängiger und offizieller Name), falls es eine gibt
-   - 1–6 allgemeine Begriffe für Branche bzw. Kategorie, auf Deutsch und Englisch. Den englischen Begriff nur ergänzen, wenn er ein anderes Wort ist (z. B. „Künstliche Intelligenz“ und „Artificial Intelligence“). Unterscheidet er sich nur durch Bindestrich, Leerzeichen oder Groß-/Kleinschreibung, ist er ein Duplikat.
-   Keine Duplikate. Von Schreibvarianten nur die mit Bindestrich: „Online-Shop“, nicht zusätzlich „Online Shop“; „Shopping-App“, nicht zusätzlich „Shopping App“. Keine Kommas innerhalb eines Keywords. 
-   Verwende keine Stichwörter wie "App", "Icon" oder "Logo", wenn sie nicht Teil des Namens der App/Firma/Marke sind.
+Erkenne alle Apps, Marken und Firmen auf dem Bild und liefere nach den Regeln unten:
+- company: die Firma bzw. Firmen hinter den erkannten Marken
+- caption: der Name bzw. die Namen (Abschnitt 1)
+- keywords: die Stichwörter für jede erkannte Marke (Abschnitte 2 und 3). Du hast keine Websuche.
 
-Erkennst du ein Logo nicht sicher, rate nicht. Lass Bildunterschrift und Keywords dann leer.
+Erkennst du ein Logo nicht sicher, rate nicht. Lass caption und keywords dann leer.
 
-Beispiele (Bildunterschrift → Keywords):
-- Claude → Claude, Anthropic, Anthropic PBC, KI, Künstliche Intelligenz, AI, Artificial Intelligence
-- YouTube → YouTube, YouTube LLC, Alphabet, Alphabet Inc., Video-Streaming, Streaming, Soziale Medien, Social Media
-- Facebook, Instagram und Snapchat → Facebook, Instagram, Meta, Meta Platforms Inc., Snapchat, Snap, Snap Inc., Soziales Netzwerk, Social Network, Soziale Medien, Social Media
+Antworte nur mit dem strukturierten Ergebnis.
 
-Antworte nur mit dem strukturierten Ergebnis.`
+${RULES}`
 
 function buildPrompt(existing) {
     return existing

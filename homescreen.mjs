@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // homescreen.mjs
 //
-// Verarbeitet iPhone-Homescreen-Screenshots aus screenshots/Homescreen/Neu. Je Datei:
-//   1. Dark- oder Light-Mode erkennen: Vergleich mit Base-Dark.PNG und Base-Light.PNG (gleiches Hintergrundbild).
-//   2. Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island) durch die der passenden Base ersetzen.
-//      Der Rest des Bildes bleibt pixelgleich.
-//   3. Das App-Icon per Pixelvergleich mit der Base finden, ohne Dock und Seitenpunkte, und die Position
-//      im groben 3×3-Raster bestimmen.
-//   4. Nur den Ausschnitt mit Icon und Namen an Claude (claude CLI) schicken – so kann keine Dock-App
-//      erkannt werden. Claude liefert Titel, Dateinamen und Stichwörter
-//      (Regeln: skills/neue-screenshots.md und tagger.mjs). Gibt es die App schon in screenshots/App Store
-//      ohne/mit Header (gleicher Titel), kommen Titel, Stichwörter und Dateiname von dort.
-//   5. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps verschieben
-//      und erst dann das Original in Neu löschen.
+// Verarbeitet iPhone-Homescreen-Screenshots aus screenshots/Homescreen/Neu:
+//   1. Lokal, je Datei: Dark- oder Light-Mode erkennen (Vergleich mit Base-Dark.PNG und Base-Light.PNG,
+//      gleiches Hintergrundbild), das App-Icon per Pixelvergleich finden (ohne Dock und Seitenpunkte)
+//      und die Position im groben 3×3-Raster bestimmen.
+//   2. Erkennen: Die Ausschnitte mit Icon und Namen gehen gesammelt (bis zu BATCH je Aufruf) an Claude
+//      (claude CLI), das nur den App-Namen liefert. Das Dock ist im Ausschnitt nicht zu sehen.
+//   3. Beschriften: je App nur einmal. Vorhandene Metadaten haben Vorrang – aus screenshots/App Store
+//      ohne/mit Header und aus früheren Läufen in Apps. Nur unbekannte Apps beschriftet Claude nach
+//      skills/beschriftung.md.
+//   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island) durch die der Base ersetzen,
+//      Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
+//      verschieben und erst dann das Original in Neu löschen.
 //
 // Schlägt ein Schritt fehl, bleibt das Original unverändert in Neu.
 //
@@ -28,11 +28,13 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'screenshots/Homescreen')
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.join(HERE, 'screenshots/Homescreen')
 const IN = path.join(ROOT, 'Neu')
 const OUT = path.join(ROOT, 'Apps')
 const BASES = { Dark: 'Base-Dark.PNG', Light: 'Base-Light.PNG' }
 const STORE = ['App Store ohne Header', 'App Store mit Header'].map((d) => path.join(ROOT, '..', d))
+const RULES = (await fs.readFile(path.join(HERE, 'skills/beschriftung.md'), 'utf8')).replace(/^---\n[\s\S]*?\n---\n/, '')
 
 const W = 1206
 const H = 2622
@@ -40,10 +42,28 @@ const CUT = 200 // Kopfzeile endet bei Zeile 156 (Dynamic Island), die erste Ico
 const GRID_BOTTOM = 2120 // darunter Seitenpunkte (ab Zeile 2127) und Dock
 const DIFF = 24 // Summe |ΔR|+|ΔG|+|ΔB|, ab der ein Pixel als geändert gilt
 const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
+const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
 const MODEL = 'sonnet' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
 const EFFORT = 'low' // low, medium, high, xhigh, max
 
-const SCHEMA = {
+const RECOGNIZE_SCHEMA = {
+    type: 'object',
+    properties: {
+        apps: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: { nr: { type: 'integer' }, title: { type: 'string' } },
+                required: ['nr', 'title'],
+                additionalProperties: false,
+            },
+        },
+    },
+    required: ['apps'],
+    additionalProperties: false,
+}
+
+const LABEL_SCHEMA = {
     type: 'object',
     properties: {
         title: { type: 'string' },
@@ -53,6 +73,27 @@ const SCHEMA = {
     required: ['title', 'file', 'keywords'],
     additionalProperties: false,
 }
+
+const RECOGNIZE_PROMPT = `Jedes Bild ist ein Ausschnitt aus einem iPhone-Homescreen und zeigt genau ein App-Icon mit dem App-Namen darunter. Vor jedem Bild steht „Bild N:“.
+
+Nenne für jedes Bild (nr = N) den Namen der App, wie sie in der App oder im App Store heißt, in üblicher Schreibweise („ABOUT YOU“, „Pokémon GO“, „PSG Official“). Der Name unter dem Icon kann gekürzt sein.
+
+Erkennst du eine App nicht sicher, rate nicht und gib für sie einen leeren Titel zurück.
+
+Antworte nur mit dem strukturierten Ergebnis.`
+
+// Feste Regeln als System-Prompt, für alle Apps gleich (Cache).
+const LABEL_PROMPT = `Du beschriftest Screenshots eines iPhone-Homescreens. Das Bild zeigt das App-Icon mit dem Namen darunter, dazu bekommst du den erkannten App-Namen. Liefere nach den Regeln unten:
+
+- title: der Name der App (Abschnitt 1).
+- file: der kurze, gängige Markenname für den Dateinamen. Meist der Titel mit Bindestrichen statt Leerzeichen. Zusätze wie „Mein“, „Meine“, „App“, „Mobile“, „Workplace“ und Untertitel entfallen, wenn sie nicht zum Namen gehören („Meine AOK“ → „AOK“, „DAK App“ → „DAK“, „Steam Mobile“ → „Steam“, „Zoom Workplace“ → „Zoom“, aber „Meine-Apotheke“). Die Schreibweise der Marke bleibt („easyApotheke“, „HORNBACH“, „NordVPN“), Umlaute bleiben. Punkte in Vereinsnamen und Abkürzungen entfallen („1-FC-Köln“, „FC-St-Pauli“), Domains und die Zeichen + und & bleiben („Booking.com“, „Disney+“, „H&M“). Kein Unterstrich.
+- keywords: die Stichwörter (Abschnitte 2 und 3). Du hast keine Websuche.
+
+Erkennst du die App nicht sicher, lass alle Felder leer.
+
+Antworte nur mit dem strukturierten Ergebnis.
+
+${RULES}`
 
 // ---------------------------------------------------------------- Hilfsfunktionen
 
@@ -79,6 +120,8 @@ function playSound(name) {
     return run('afplay', [`/System/Library/Sounds/${name}.aiff`]).catch(() => {})
 }
 
+const noData = (msg) => Object.assign(new Error(msg), { noData: true })
+const key = (s) => s.normalize('NFC').toLowerCase()
 const RAW = { raw: { width: W, height: H, channels: 4 } }
 
 async function load(file) {
@@ -130,55 +173,9 @@ function position({ left, top, width, height }) {
     return `${row}-${col}`
 }
 
-// Feste Regeln als System-Prompt (aus skills/neue-screenshots.md, Abschnitte 1–3), für alle Bilder gleich (Cache).
-const SYSTEM_PROMPT = `Du verschlagwortest Screenshots für eine Bildagentur (redaktionelle Nutzung). Das Bild ist ein Ausschnitt aus einem iPhone-Homescreen und zeigt genau ein App-Icon mit dem App-Namen darunter. Erkenne die App.
-
-1. title: der Name der App, wie sie in der App oder im App Store heißt, in üblicher Schreibweise („ABOUT YOU“, „Pokémon GO“, „PSG Official“, „VfL Wolfsburg to go“). Keine Beschreibung.
-2. file: der kurze, gängige Markenname für den Dateinamen. Meist der Titel mit Bindestrichen statt Leerzeichen. Zusätze wie „Mein“, „Meine“, „App“, „Mobile“, „Workplace“ und Untertitel entfallen, wenn sie nicht zum Namen gehören („Meine AOK“ → „AOK“, „DAK App“ → „DAK“, „Steam Mobile“ → „Steam“, „Zoom Workplace“ → „Zoom“, aber „Meine-Apotheke“). Die Schreibweise der Marke bleibt („easyApotheke“, „HORNBACH“, „NordVPN“), Umlaute bleiben. Punkte in Vereinsnamen und Abkürzungen entfallen („1-FC-Köln“, „FC-St-Pauli“), Domains und die Zeichen + und & bleiben („Booking.com“, „Disney+“, „H&M“). Kein Unterstrich.
-3. keywords, in dieser Reihenfolge:
-   - der Titel
-   - der offizielle Firmenname, falls er abweicht („ABOUT YOU SE & Co. KG“)
-   - die Muttergesellschaft mit gängigem und offiziellem Namen, falls es eine gibt („Zalando“, „Zalando SE“). Bei einer sicheren Konzernkette dürfen die höheren Ebenen folgen (RTL+: RTL Deutschland, RTL Group, Bertelsmann).
-   - 5 bis 10 allgemeine Begriffe für Branche oder Kategorie, auf Deutsch. Jedem folgt der englische Begriff, aber nur wenn es ein anderes Wort ist („Künstliche Intelligenz“, „Artificial Intelligence“). Unterscheidet er sich nur durch Bindestrich, Leerzeichen oder Schreibung, entfällt er.
-   Regeln:
-   - Keine Duplikate, verglichen ohne Leerzeichen, Bindestriche und Groß-/Kleinschreibung. „+“ zählt mit („Paramount+“ ist ein anderer Name als „Paramount“). Auch Abkürzungen sind Duplikate (nicht „FAZ“ und „F.A.Z.“; nicht „KI“ und „AI“ neben „Künstliche Intelligenz“).
-   - Von Schreibvarianten nur die mit Bindestrich: „Online-Shop“, nicht zusätzlich „Online Shop“.
-   - Kein Komma in einem Stichwort: „X Inc.“, nicht „X, Inc.“.
-   - Nicht das einzelne Wort „App“, „Icon“ oder „Logo“, außer es gehört zum Namen. Zusammensetzungen wie „Shopping-App“, „Nachrichten-App“, „Dating-App“ sind erlaubt.
-   - Streaming-Dienste bekommen zusätzlich „Streaming“, Online-Shops „Online-Shopping“.
-   - Nur Firmennamen und Eigentümer, die du sicher kennst. Nach Übernahmen die aktuelle Muttergesellschaft. Keine Privatpersonen als Entwickler. Unsichere Rechtsformen und Konzernnamen weglassen.
-   - Nichts zu Apple, iPhone, iOS, Homescreen, Dock oder Statusleiste – das ist nicht der Gegenstand.
-
-Standardbegriffe je Kategorie (Deutsch=Englisch), damit die Dateien einheitlich bleiben:
-- Fluggesellschaft: Fluggesellschaft=Airline; Luftfahrt=Aviation; Reisen=Travel; Flugbuchung=Flight Booking; Flugreisen=Air Travel
-- Fußballverein: Fußballverein=Football Club; Fußball=Football; Bundesliga; Sportverein=Sports Club; Sport
-- VPN: VPN; Virtuelles Privates Netzwerk=Virtual Private Network; Datenschutz=Privacy; Cybersicherheit=Cybersecurity; Online-Sicherheit=Online Security
-- Krypto: Kryptowährung=Cryptocurrency; Kryptobörse=Crypto Exchange; Bitcoin; Handel=Trading; Finanzen=Finance
-- Nachrichten: Nachrichten=News; Zeitung=Newspaper; Journalismus=Journalism; Medien=Media; Presse=Press; Nachrichten-App=News-App
-- Wetten: Sportwetten=Sports Betting; Wettanbieter=Bookmaker; Glücksspiel=Gambling; Online-Wetten=Online Betting; Online-Casino; Wett-App
-- Mobile Spiele: Mobiles Spiel=Mobile Game; Videospiel=Video Game; Multiplayer
-- Online-Shop: Online-Shop; E-Commerce; Onlinehandel=Online Retail; Einzelhandel=Retail; Online-Shopping; Shopping-App
-- Streaming: Video-Streaming; Streamingdienst=Streaming Service; Unterhaltung=Entertainment; Streaming
-Feste Schreibweisen: Künstliche Intelligenz=Artificial Intelligence, Fußball=Football (nicht Soccer).
-
-Beispiel: title „Netflix“, file „Netflix“, keywords: Netflix, Netflix Inc., Video-Streaming, Streamingdienst, Streaming Service, Unterhaltung, Entertainment, Filme, Movies, Serien, TV Series, Streaming
-
-Erkennst du die App nicht sicher, rate nicht. Lass dann alle Felder leer.
-
-Antworte nur mit dem strukturierten Ergebnis.`
-
-// Bild geht inline per stream-json mit, ohne Read-Tool (wie in tagger.mjs).
-async function askClaude(jpeg) {
-    const msg = {
-        type: 'user',
-        message: {
-            role: 'user',
-            content: [
-                { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg.toString('base64') } },
-                { type: 'text', text: 'Welche App ist das?' },
-            ],
-        },
-    }
+// Bilder gehen inline per stream-json mit, ohne Read-Tool (wie in tagger.mjs).
+async function askClaude(system, schema, content) {
+    const msg = { type: 'user', message: { role: 'user', content } }
     const out = await run(
         'claude',
         [
@@ -189,7 +186,7 @@ async function askClaude(jpeg) {
             'stream-json',
             '--verbose', // von der CLI für stream-json-Ausgabe verlangt
             '--system-prompt',
-            SYSTEM_PROMPT,
+            system,
             '--safe-mode', // keine Hooks/Plugins/CLAUDE.md des Nutzers – sauberer Output
             '--no-session-persistence',
             '--model',
@@ -199,7 +196,7 @@ async function askClaude(jpeg) {
             '--tools',
             '',
             '--json-schema',
-            JSON.stringify(SCHEMA),
+            JSON.stringify(schema),
         ],
         JSON.stringify(msg) + '\n'
     )
@@ -211,7 +208,34 @@ async function askClaude(jpeg) {
         .findLast((e) => e.type === 'result')
     if (!res) throw new Error('claude: kein Ergebnis in der Ausgabe')
     if (res.is_error) throw new Error(`claude: ${res.result}`)
-    return validate(res.structured_output)
+    return res.structured_output
+}
+
+const image = (jpeg) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg.toString('base64') } })
+
+async function recognize(jpegs) {
+    const content = jpegs.flatMap((j, i) => [{ type: 'text', text: `Bild ${i + 1}:` }, image(j)])
+    return parseTitles(await askClaude(RECOGNIZE_PROMPT, RECOGNIZE_SCHEMA, content), jpegs.length)
+}
+
+// Vertrauensgrenze: Titel je Bildnummer. Fehlende, ungültige oder doppelte Nummern ergeben '' (Datei bleibt in Neu).
+function parseTitles(r, n) {
+    const titles = Array(n).fill('')
+    const seen = new Set()
+    const dup = new Set()
+    for (const a of Array.isArray(r?.apps) ? r.apps : []) {
+        const i = a?.nr - 1
+        if (!Number.isInteger(i) || i < 0 || i >= n || typeof a.title !== 'string') continue
+        if (seen.has(i)) dup.add(i)
+        seen.add(i)
+        titles[i] = a.title.normalize('NFC').trim()
+    }
+    for (const i of dup) titles[i] = ''
+    return titles
+}
+
+async function describe(title, jpeg) {
+    return validate(await askClaude(LABEL_PROMPT, LABEL_SCHEMA, [image(jpeg), { type: 'text', text: `Erkannter App-Name: ${title}` }]))
 }
 
 // Dateiname: Leerzeichen zu Bindestrich, nur Buchstaben, Ziffern und - . + & (kein _ – das trennt die Namensteile).
@@ -235,28 +259,30 @@ function validate(r) {
     const byKey = new Map()
     for (const k of [title, ...(Array.isArray(r?.keywords) ? r.keywords : [])]) {
         const kw = str(k).replace(/\s*,\s*/g, ' ')
-        if (!kw || /^(app|icon|logo)$/i.test(kw)) continue
+        if (!kw || /^(app|apps|icon|logo|website|internetseite)$/i.test(kw)) continue
         const key = kw.toLowerCase().replace(/[\s_-]+/g, '')
         const prev = byKey.get(key)
         if (prev === undefined || (!prev.includes('-') && kw.includes('-'))) byKey.set(key, kw)
     }
     const keywords = [...byKey.values()]
-    if (!title || !file || keywords.length < 2)
-        throw Object.assign(new Error(`App nicht erkannt: ${JSON.stringify(r)}`), { noData: true })
+    if (!title || !file || keywords.length < 2) throw noData(`App nicht beschriftet: ${JSON.stringify(r)}`)
     return { title, file, keywords }
 }
 
-const key = (s) => s.normalize('NFC').toLowerCase()
-
-// Geprüfte Metadaten der App-Store-Screenshots (Firmennamen recherchiert, skills/neue-screenshots.md Abschnitt 3).
-// Dieselbe App bekommt so dieselben Stichwörter und denselben Dateinamen.
+// Vorhandene Metadaten: frühere Läufe (Apps), dann die App-Store-Screenshots (Firmennamen dort recherchiert, haben Vorrang).
+// Dieselbe App bekommt so dieselben Stichwörter und denselben Dateinamen – ohne Claude-Aufruf.
 async function loadKnown() {
-    const rows = JSON.parse((await run('exiftool', ['-j', '-ext', 'png', '-XMP-photoshop:Headline', '-XMP-dc:Subject', ...STORE])).toString())
+    const dirs = []
+    for (const d of [OUT, ...STORE]) if ((await fs.readdir(d)).some((f) => /\.png$/i.test(f))) dirs.push(d)
+    if (!dirs.length) return new Map()
+    const rows = JSON.parse((await run('exiftool', ['-j', '-ext', 'png', '-XMP-photoshop:Headline', '-XMP-dc:Subject', ...dirs])).toString())
     const known = new Map()
     for (const r of rows) {
         if (!r.Headline) continue
-        const file = stem(path.basename(r.SourceFile, path.extname(r.SourceFile)))
-        known.set(key(String(r.Headline)), { title: String(r.Headline), file, keywords: [r.Subject ?? []].flat().map(String), source: path.relative(path.join(ROOT, '..'), r.SourceFile) })
+        const base = path.basename(r.SourceFile, path.extname(r.SourceFile))
+        const file = stem(path.dirname(r.SourceFile) === OUT ? base.split('_')[0] : base)
+        const source = path.relative(path.join(ROOT, '..'), r.SourceFile)
+        known.set(key(String(r.Headline)), { title: String(r.Headline), file, keywords: [r.Subject ?? []].flat().map(String), source })
     }
     return known
 }
@@ -279,7 +305,9 @@ assert.equal(stem(' Pokémon GO '), 'Pokémon-GO')
 assert.equal(stem('1. FC Köln'), '1-FC-Köln')
 assert.equal(stem('Disney+'), 'Disney+')
 assert.equal(stem('a_b/c'), 'abc')
-assert.deepEqual(validate({ title: 'X', file: 'X Y', keywords: ['App', 'X Inc, Ltd', 'Online Shop', 'Online-Shop', 'online shop', 'Logo'] }), {
+assert.deepEqual(parseTitles({ apps: [{ nr: 2, title: ' B ' }, { nr: 1, title: 'A' }, { nr: 1, title: 'X' }, { nr: 9, title: 'Z' }, { nr: 3 }] }, 3), ['', 'B', ''])
+assert.deepEqual(parseTitles(undefined, 2), ['', ''])
+assert.deepEqual(validate({ title: 'X', file: 'X Y', keywords: ['App', 'X Inc, Ltd', 'Online Shop', 'Online-Shop', 'online shop', 'Website'] }), {
     title: 'X',
     file: 'X-Y',
     keywords: ['X', 'X Inc Ltd', 'Online-Shop'],
@@ -289,29 +317,27 @@ assert.throws(() => validate(undefined))
 
 // ---------------------------------------------------------------- Ablauf
 
-async function processFile(file, bases, known) {
-    const src = path.join(IN, file)
-    const img = await load(src)
-
+// Schritt 1, ohne Claude. Behält nur den kleinen Ausschnitt, nicht das ganze Bild (12 MB je Screenshot).
+async function prepare(file, bases) {
+    const img = await load(path.join(IN, file))
     const mode = pickMode(Object.fromEntries(Object.entries(bases).map(([m, b]) => [m, meanDiff(img, b)])))
     const box = findIcon(img, bases[mode])
-    const pos = position(box)
-
     const left = Math.max(0, box.left - PAD)
     const top = Math.max(0, box.top - PAD)
     const crop = { left, top, width: Math.min(W, box.left + box.width + PAD) - left, height: Math.min(H, box.top + box.height + PAD) - top }
-    const found = await askClaude(await sharp(img, RAW).extract(crop).jpeg({ quality: 90 }).toBuffer())
-    const meta = known.get(key(found.title)) ?? found
+    return { file, mode, pos: position(box), jpeg: await sharp(img, RAW).extract(crop).jpeg({ quality: 90 }).toBuffer() }
+}
 
+// Schritt 4: Kopfzeile ersetzen, schreiben, prüfen, nach Apps verschieben, Original löschen.
+async function write({ file, mode, pos }, meta, bases) {
+    const src = path.join(IN, file)
     const name = `${meta.file}_${pos}_${mode}.png`
     if ((await fs.readdir(OUT)).some((f) => key(f) === key(name))) throw new Error(`Apps/${name} gibt es schon`)
 
-    // Kopfzeile ersetzen, Rest pixelgleich
-    const out = Buffer.from(img)
+    const out = Buffer.from(await load(src))
     bases[mode].copy(out, 0, 0, CUT * W * 4)
 
     const tmp = path.join(IN, `.tmp-${name}`) // Punkt: wird beim nächsten Lauf nicht als neuer Screenshot gelesen
-    const dest = path.join(OUT, name)
     try {
         await sharp(out, RAW).png().toFile(tmp)
         await run('exiftool', [
@@ -334,33 +360,65 @@ async function processFile(file, bases, known) {
         assert.ok((await load(tmp)).equals(out), 'Pixel der geschriebenen Datei weichen ab')
         assert.deepEqual(await readMeta(tmp), { headline: meta.title, title: meta.title, description: meta.title, keywords: meta.keywords })
 
-        await fs.link(tmp, dest) // link statt rename: rename würde eine vorhandene Datei still überschreiben
+        await fs.link(tmp, path.join(OUT, name)) // link statt rename: rename würde eine vorhandene Datei still überschreiben
     } finally {
         await fs.rm(tmp, { force: true })
     }
     await fs.unlink(src)
-    return { name, mode, pos, ...meta }
+    return name
 }
 
 async function main() {
     const bases = {}
     for (const [mode, f] of Object.entries(BASES)) bases[mode] = await load(path.join(ROOT, f))
     await fs.mkdir(OUT, { recursive: true })
-    const known = await loadKnown()
 
     const files = (await fs.readdir(IN)).filter((f) => /^[^.].*\.png$/i.test(f)).sort()
     if (!files.length) return console.log(`Keine PNGs in ${IN}`)
+    const known = await loadKnown()
 
     const failed = []
-    for (const [i, file] of files.entries()) {
-        const tag = `[${i + 1}/${files.length}] ${file}`
+    const fail = (file, e) => {
+        failed.push(file)
+        console.error(`${file}\n  FEHLER: ${e.message}`)
+        if (e.noData) playSound('Basso') // nicht awaiten, es geht sofort weiter
+    }
+
+    const items = []
+    for (const file of files) {
         try {
-            const r = await processFile(file, bases, known)
-            console.log(`${tag}\n  → Apps/${r.name}${r.source ? ` (Metadaten aus ${r.source})` : ''}\n  ${r.title}: ${r.keywords.join(', ')}`)
+            items.push(await prepare(file, bases))
         } catch (e) {
-            failed.push(file)
-            console.error(`${tag}\n  FEHLER: ${e.message}`)
-            if (e.noData) playSound('Basso') // nicht awaiten, nächste Datei startet sofort
+            fail(file, e)
+        }
+    }
+
+    for (let i = 0; i < items.length; i += BATCH) {
+        const batch = items.slice(i, i + BATCH)
+        console.log(`Erkennen: ${i + 1}–${i + batch.length} von ${items.length}`)
+        try {
+            const titles = await recognize(batch.map((it) => it.jpeg))
+            batch.forEach((it, j) => (it.title = titles[j]))
+        } catch (e) {
+            for (const it of batch) fail(it.file, e) // title bleibt undefined, Datei bleibt in Neu
+        }
+    }
+
+    for (const it of items) {
+        if (it.title === undefined) continue
+        try {
+            if (!it.title) throw noData('App nicht erkannt')
+            let meta = known.get(key(it.title))
+            if (!meta) {
+                const found = await describe(it.title, it.jpeg)
+                meta = known.get(key(found.title)) ?? { ...found, source: 'neu beschriftet' }
+                known.set(key(it.title), meta)
+                known.set(key(meta.title), meta)
+                console.log(`Beschriftet: ${meta.title}\n  ${meta.keywords.join(', ')}`)
+            }
+            console.log(`${it.file} → Apps/${await write(it, meta, bases)} (${meta.source})`)
+        } catch (e) {
+            fail(it.file, e)
         }
     }
 

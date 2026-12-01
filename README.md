@@ -32,7 +32,7 @@ Ein anderer Bildordner geht als Argument: `yarn shoot logos/output/png/centered`
 
 Zu Beginn und am Ende des Durchlaufs spielt der Mac einen Ton.
 
-Die Fotos landen in `ingest/` und sind fortlaufend nummeriert, zum Beispiel `0001.CR3` mit `0001.xmp`. Titel und Beschreibung im XMP sind der Name aus `logos/logos.json`, die Keywords landen in `dc:subject`. Ohne Eintrag in der JSON (z. B. bei Screenshots) steht der Dateiname als Titel und Beschreibung, Keywords entfallen. `ingest/shots.csv` hält fest, welches Logo zu welcher Datei gehört.
+Die Fotos landen in `ingest/` und sind fortlaufend nummeriert, zum Beispiel `0001.CR3` mit `0001.xmp`. Titel und Beschreibung im XMP sind der Name aus `logos/logos.json`. In `dc:subject` stehen Name, offizieller Name (ohne Komma) und die Keywords. Ohne Eintrag in der JSON (z. B. bei Screenshots) steht der Dateiname als Titel und Beschreibung, Keywords entfallen. `ingest/shots.csv` hält fest, welches Logo zu welcher Datei gehört.
 
 ## Optionen für `yarn shoot`
 
@@ -112,6 +112,10 @@ Einmalig einrichten:
 
 Beispiel: `yarn shoot:web urls.csv --display 2 --dry-run`
 
+## Beschriftungsregeln
+
+Die Regeln für Titel, Beschreibung und Stichwörter stehen an einer Stelle: [skills/beschriftung.md](skills/beschriftung.md). `tagger.mjs` und `homescreen.mjs` laden die Datei zur Laufzeit als System-Prompt. Die Skills `neue-screenshots` und `neue-logos` verweisen darauf. Werden die Skills in claude.ai hochgeladen, muss `beschriftung.md` als eigener Skill mit hoch.
+
 ## Verschlagworten mit `yarn tag`
 
 `yarn tag ingest` geht über alle CR3-Dateien im Ordner und seinen Unterordnern. Für jede Datei:
@@ -126,12 +130,11 @@ Das Script überschreibt die Originale ohne Backup. Erst an einer Kopie testen.
 
 ## Homescreen-Screenshots mit `yarn homescreen`
 
-iPhone-Screenshots (1206×2622) mit einem App-Icon auf dem Homescreen kommen nach `screenshots/Homescreen/Neu`. Das Hintergrundbild muss dasselbe sein wie in `Base-Dark.PNG` und `Base-Light.PNG`. Für jede Datei:
+iPhone-Screenshots (1206×2622) mit einem App-Icon auf dem Homescreen kommen nach `screenshots/Homescreen/Neu`. Das Hintergrundbild muss dasselbe sein wie in `Base-Dark.PNG` und `Base-Light.PNG`. Ablauf:
 
-1. Dark oder Light wird per Pixelvergleich mit den beiden Base-Bildern erkannt.
-2. Die Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island, Zeilen 0–199) kommt aus der passenden Base. Der Rest bleibt pixelgleich.
-3. Das Icon wird per Vergleich mit der Base gefunden, Dock und Seitenpunkte ausgenommen. Die Position wird grob benannt: Zeilen 1–2 `Top`, 3–4 `Middle`, 5–6 `Bottom`; Spalte 1 `Left`, 2–3 `Center`, 4 `Right`.
-4. `claude -p` sieht nur den Ausschnitt mit Icon und Namen und liefert Titel, Dateinamen und Stichwörter nach `skills/neue-screenshots.md`. Gibt es die App schon in `screenshots/App Store ohne Header` oder `mit Header`, kommen Titel, Stichwörter und Dateiname von dort.
-5. Die Datei wird als `<App>_<Position>_<Dark|Light>.png` mit Metadaten geschrieben und geprüft (Pixel und Felder). Danach wird sie nach `Apps` verschoben, und das Original in `Neu` wird gelöscht.
+1. Je Datei, ohne Claude: Dark oder Light wird per Pixelvergleich mit den beiden Base-Bildern erkannt. Das Icon wird per Vergleich mit der Base gefunden, Dock und Seitenpunkte ausgenommen. Die Position wird grob benannt: Zeilen 1–2 `Top`, 3–4 `Middle`, 5–6 `Bottom`; Spalte 1 `Left`, 2–3 `Center`, 4 `Right`.
+2. Erkennen: Die Ausschnitte mit Icon und Namen gehen gesammelt an `claude -p`, bis zu 20 je Aufruf (`BATCH`). Claude liefert nur den App-Namen. Jeder Aufruf hat eine feste Grundlast von 2.000–3.000 Token, darum wird gesammelt.
+3. Beschriften, je App nur einmal: Gibt es die App schon in `screenshots/App Store ohne Header` oder `mit Header` oder aus einem früheren Lauf in `Apps`, kommen Titel, Stichwörter und Dateiname von dort. Sonst beschriftet `claude -p` sie nach `skills/beschriftung.md`, und alle weiteren Screenshots dieser App bekommen dieselben Metadaten.
+4. Je Datei: Die Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island, Zeilen 0–199) kommt aus der passenden Base. Der Rest bleibt pixelgleich. Die Datei wird als `<App>_<Position>_<Dark|Light>.png` mit Metadaten geschrieben und geprüft (Pixel und Felder). Danach wird sie nach `Apps` verschoben, und das Original in `Neu` wird gelöscht.
 
 Bei einem Fehler bleibt das Original in `Neu`. Fehler sind zum Beispiel: Hintergrund passt zu keiner Base, kein Icon oder mehrere Icons, App nicht erkannt, Name in `Apps` schon vergeben.

@@ -45,6 +45,7 @@ import { spawn } from 'node:child_process'
 import readline from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
 
 const { values: args, positionals } = parseArgs({
     // parseArgs kennt nicht "--flag" und "--flag=false" zugleich: nacktes --listed als --listed=true lesen
@@ -96,14 +97,29 @@ function logoKey(logoFile) {
 }
 
 // Titel, Beschreibung und Keywords für ein Logo. Ohne Eintrag in logos.json: Dateiname, keine Keywords.
+// Name und offizieller Name kommen vor die Keywords (skills/beschriftung.md), ohne Komma
+// ("YouTube, LLC" -> "YouTube LLC") und ohne Duplikate (Vergleich ohne Leerzeichen, Bindestriche, Groß-/Kleinschreibung).
 function metaFor(logoFile, db) {
     const entry = db[logoKey(logoFile)]
     if (entry?.name) {
-        const keywords = (Array.isArray(entry.keywords) ? entry.keywords : []).map((k) => String(k).trim()).filter(Boolean)
+        const seen = new Set()
+        const keywords = [entry.name, entry.name_official, ...(Array.isArray(entry.keywords) ? entry.keywords : [])]
+            .map((k) => String(k ?? '').trim().replace(/\s*,\s*/g, ' '))
+            .filter((k) => {
+                const n = k.toLowerCase().replace(/[\s-]+/g, '')
+                if (!n || seen.has(n)) return false
+                seen.add(n)
+                return true
+            })
         return { title: entry.name, keywords, known: true }
     }
     return { title: path.basename(logoFile, path.extname(logoFile)), keywords: [], known: false }
 }
+assert.deepEqual(
+    metaFor('centered/YouTube_1_dark.png', { YouTube: { name: 'YouTube', name_official: 'YouTube, LLC', keywords: ['Google', 'youtube llc', ' Video '] } }).keywords,
+    ['YouTube', 'YouTube LLC', 'Google', 'Video']
+)
+assert.deepEqual(metaFor('Bitcoin_1.png', { Bitcoin: { name: 'Bitcoin', name_official: '', keywords: ['Bitcoin', 'Kryptowährung'] } }).keywords, ['Bitcoin', 'Kryptowährung'])
 
 // Dark-Version: Name endet auf _dark (wie von logo-variants.mjs erzeugt).
 function isDark(logoFile) {

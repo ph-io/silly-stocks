@@ -11,7 +11,7 @@ Projekt: `/Users/p/Desktop/Projekte/silly-stocks` (in der Shell `$HOME/mnt/silly
 | --- | --- |
 | `logos/src` | SVG-Quellen, in Git. Auch die erzeugten `_dark.svg` liegen hier. |
 | `logos/output` | Erzeugte SVGs und PNGs, nicht in Git. |
-| `logos/logos.json` | Stammdaten je Marke. `shooter.mjs` (`yarn shoot`) findet den Eintrag über den Dateinamen. Es schreibt `name` und `keywords` in die Metadaten und filtert mit `--listed` nach `listed`. |
+| `logos/logos.json` | Stammdaten je Marke. `shooter.mjs` (`yarn shoot`) findet den Eintrag über den Dateinamen. Es schreibt `name` als Titel und `name`, `name_official` und `keywords` als Stichwörter in die Metadaten und filtert mit `--listed` nach `listed`. |
 | `logo-variants.mjs` | Erzeugt Dunkelvarianten und PNGs (`yarn logos`). |
 
 Das Fotografieren (`yarn shoot`) braucht Kamera, iPhone und den Mac des Nutzers und gehört nicht zu dieser Aufgabe.
@@ -60,15 +60,9 @@ Ein Eintrag je Marke. Der Key ist der Markenname ohne Num (gleich `name`). Reihe
   - Nachrangige Zweitlistings und Hinterlegungsscheine (ADR, ADS, GDR) kommen nicht hinein.
   - Nicht börsennotiert, Tochterfirma, Behörde, Kryptowährung oder nur Anleihen an der Börse: `""`.
   - Börsennamen einheitlich schreiben, wie in den bestehenden Einträgen: NASDAQ, NYSE, XETRA, LSE, Euronext Paris, Euronext Amsterdam, Euronext Milan, TSE, KRX, HKEX, SSE, Tadawul. Für eine neue Börse die Schreibweise der Börse selbst übernehmen und hier ergänzen.
-- `keywords`:
-  - Zuerst die direkte Muttergesellschaft, falls vorhanden, mit gängigem und offiziellem Namen (Google, Google LLC). Nur eine Ebene, also bei Lamborghini Audi und nicht Volkswagen.
-  - Danach 5 bis 10 allgemeine deutsche Begriffe zu Branche oder Kategorie. Jedem folgt der englische Begriff, aber nur wenn es ein anderes Wort ist (Künstliche Intelligenz, Artificial Intelligence). Unterscheidet er sich nur durch Bindestrich, Leerzeichen oder Schreibung (Cloud-Computing, Cloud Computing), entfällt er.
-  - Keine Duplikate in einer Zeile.
-  - Von Schreibvarianten nur die mit Bindestrich (Online-Shop, Shopping-App).
-  - Kein Komma in einem Keyword (`GitHub Inc.`, nicht `GitHub, Inc.`).
-  - Keine Wörter wie App, Website, Internetseite oder Logo, außer sie gehören zum Namen.
+- `keywords`: Stichwörter nach dem Skill `beschriftung` (im Projekt `skills/beschriftung.md`), Abschnitte 2 und 3, aber ohne `name` und `name_official`. Die stehen in eigenen Feldern, und `shooter.mjs` setzt sie beim Schreiben vor die keywords. Also zuerst die Muttergesellschaft mit gängigem und offiziellem Namen (Google, Google LLC), bei belegter Konzernkette auch die höheren Ebenen, danach 5 bis 10 Begriffe.
 
-Recherche für `name_official` und Muttergesellschaft: WebSearch, bevorzugt Primärquellen (SEC-Anhang EX-21, Nutzungsbedingungen, Impressum, Handelsregister, Unternehmensseite). Jeden Beleg mit Link festhalten. Namen aus dem Gedächtnis, die nicht per Suche belegt sind, ausdrücklich als solche kennzeichnen. Nichts erfinden. Ist die rechtliche Einheit unklar, den Eintrag setzen und die Unsicherheit in der Antwort nennen.
+Recherche für `name_official` und Muttergesellschaft: Skill `beschriftung`, Abschnitt 3. Nichts erfinden. Ist die rechtliche Einheit unklar, den Eintrag setzen und die Unsicherheit in der Antwort nennen.
 
 Recherche für `listed`: Der Börsenstatus ändert sich (Börsengänge, Übernahmen, Delistings; Anthropic ist zum Beispiel seit November 2026 an der NASDAQ). Deshalb bei jeder Aufnahme neu suchen und nie aus dem Gedächtnis eintragen. Gute Belege sind die Investor-Relations-Seite der Firma, die Titelseite des 10-K (Abschnitt „Securities registered pursuant to Section 12(b)“), die Stammdatenseite der Börse und bei deutschen Werten die Deutsche Börse. Kursportale sind nur Hilfsquellen. Ist ein Wert nicht belegt, im Eintrag trotzdem das Wahrscheinlichste setzen und ihn in der Antwort als unbelegt nennen.
 
@@ -92,7 +86,7 @@ for k, v in d.items():
     if len({norm(w) for w in kws}) != len(kws): print(k, 'Duplikat')
     for w in kws:
         if ',' in w or w != w.strip(): print(k, 'Komma oder Leerraum:', w)
-        if re.search(r'\b(app|apps|website|internetseite|logo)\b', w, re.I): print(k, 'Verbotswort:', w)
+        if re.fullmatch(r'(app|apps|icon|logo|website|internetseite)', w, re.I): print(k, 'Verbotswort:', w)  # Zusammensetzungen wie Shopping-App sind erlaubt
 by_firma = {}
 for k, v in d.items(): by_firma.setdefault(v['name_official'], set()).add(v.get('listed'))
 for firma, werte in by_firma.items():
