@@ -10,7 +10,7 @@ brew install exiftool          # für --embed und yarn tag
 yarn install
 ```
 
-Für `yarn tag` außerdem: eingeloggte `claude` CLI.
+Für `yarn tag` und `yarn homescreen` außerdem: eingeloggte `claude` CLI.
 
 iPhone-App zur Anzeige: `ios/SillyStocksApp.xcodeproj` (Safari geht zum Testen auch).
 
@@ -24,6 +24,7 @@ iPhone-App zur Anzeige: `ios/SillyStocksApp.xcodeproj` (Safari geht zum Testen a
 | `yarn shoot:dry` | Nur Anzeige testen, ohne Kamera |
 | `yarn shoot:web [urls.csv]` | Websites in Safari öffnen, Logo in die Bildschirmmitte schieben, fotografieren |
 | `yarn tag <ordner>` | CR3s per Claude verschlagworten (Caption + Keywords) |
+| `yarn homescreen` | Homescreen-Screenshots aus `screenshots/Homescreen/Neu`: Kopfzeile ersetzen, App erkennen, umbenennen, verschlagworten, nach `Apps` verschieben |
 
 Ein anderer Bildordner geht als Argument: `yarn shoot logos/output/png/centered` oder  `yarn shoot "screenshots/mit Header"`.
 
@@ -122,3 +123,15 @@ Beispiel: `yarn shoot:web urls.csv --display 2 --dry-run`
 Modell, Effort und Thumbnail-Größe stehen als Konstanten oben in `tagger.mjs` (`MODEL`, `EFFORT`, `THUMB_EDGE`).
 
 Das Script überschreibt die Originale ohne Backup. Erst an einer Kopie testen.
+
+## Homescreen-Screenshots mit `yarn homescreen`
+
+iPhone-Screenshots (1206×2622) mit einem App-Icon auf dem Homescreen kommen nach `screenshots/Homescreen/Neu`. Das Hintergrundbild muss dasselbe sein wie in `Base-Dark.PNG` und `Base-Light.PNG`. Für jede Datei:
+
+1. Dark oder Light wird per Pixelvergleich mit den beiden Base-Bildern erkannt.
+2. Die Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island, Zeilen 0–199) kommt aus der passenden Base. Der Rest bleibt pixelgleich.
+3. Das Icon wird per Vergleich mit der Base gefunden, Dock und Seitenpunkte ausgenommen. Die Position wird grob benannt: Zeilen 1–2 `Top`, 3–4 `Middle`, 5–6 `Bottom`; Spalte 1 `Left`, 2–3 `Center`, 4 `Right`.
+4. `claude -p` sieht nur den Ausschnitt mit Icon und Namen und liefert Titel, Dateinamen und Stichwörter nach `skills/neue-screenshots.md`. Gibt es die App schon in `screenshots/App Store ohne Header` oder `mit Header`, kommen Titel, Stichwörter und Dateiname von dort.
+5. Die Datei wird als `<App>_<Position>_<Dark|Light>.png` mit Metadaten geschrieben und geprüft (Pixel und Felder). Danach wird sie nach `Apps` verschoben, und das Original in `Neu` wird gelöscht.
+
+Bei einem Fehler bleibt das Original in `Neu`. Fehler sind zum Beispiel: Hintergrund passt zu keiner Base, kein Icon oder mehrere Icons, App nicht erkannt, Name in `Apps` schon vergeben.

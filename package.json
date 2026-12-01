@@ -2,6 +2,7 @@
     "name": "silly-stocks",
     "private": true,
     "scripts": {
+        "homescreen": "node homescreen.mjs",
         "logos": "node logo-variants.mjs",
         "shoot": "node shooter.mjs",
         "shoot:dry": "node shooter.mjs --dry-run",
