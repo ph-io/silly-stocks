@@ -44,7 +44,7 @@ const DIFF = 24 // Summe |ΔR|+|ΔG|+|ΔB|, ab der ein Pixel als geändert gilt
 const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
 const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
 const MODEL = 'sonnet' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
-const EFFORT = 'low' // low, medium, high, xhigh, max
+const EFFORT = 'medium' // low, medium, high, xhigh, max
 
 const RECOGNIZE_SCHEMA = {
     type: 'object',
@@ -126,8 +126,7 @@ const RAW = { raw: { width: W, height: H, channels: 4 } }
 
 async function load(file) {
     const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-    if (info.width !== W || info.height !== H || info.channels !== 4)
-        throw new Error(`${path.basename(file)} ist ${info.width}×${info.height}, erwartet ${W}×${H}`)
+    if (info.width !== W || info.height !== H || info.channels !== 4) throw new Error(`${path.basename(file)} ist ${info.width}×${info.height}, erwartet ${W}×${H}`)
     return data
 }
 
@@ -146,7 +145,10 @@ function pickMode(diffs) {
 
 // Bereich aller geänderten Pixel zwischen Kopfzeile und Seitenpunkten – Dock und Seitenpunkte liegen außerhalb.
 function findIcon(img, base) {
-    let x0 = W, y0 = H, x1 = -1, y1 = -1
+    let x0 = W,
+        y0 = H,
+        x1 = -1,
+        y1 = -1
     for (let y = CUT; y < GRID_BOTTOM; y++) {
         for (let x = 0; x < W; x++) {
             const i = (y * W + x) * 4
@@ -433,3 +435,4 @@ main().catch((e) => {
     console.error(e.message)
     process.exit(1)
 })
+
