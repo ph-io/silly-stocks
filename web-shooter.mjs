@@ -109,6 +109,36 @@ function playSound(name) {
     return run('afplay', [`/System/Library/Sounds/${name}.aiff`]).catch(() => {})
 }
 
+// Stichwörter mit Apostroph bekommen direkt dahinter dieselbe Schreibweise ohne Apostroph, damit auch die Suche
+// ohne Apostroph trifft (skills/beschriftung.md): McDonald's -> McDonald's, McDonalds. Titel und Headline bleiben unverändert.
+const APOSTROPHE = /['’‘ʼ`´]/g
+function addApostropheVariants(keywords) {
+    const norm = (s) => s.toLowerCase().replace(/[\s_-]+/g, '')
+    const seen = new Set(keywords.map(norm))
+    const out = []
+    for (const k of keywords) {
+        out.push(k)
+        const v = k.replace(APOSTROPHE, '').replace(/\s{2,}/g, ' ').trim()
+        if (v && v !== k && !seen.has(norm(v))) {
+            out.push(v)
+            seen.add(norm(v))
+        }
+    }
+    return out
+}
+assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", 'Dunkin\'', 'Fast Food']), [
+    "McDonald's",
+    'McDonalds',
+    'Domino’s Pizza',
+    'Dominos Pizza',
+    "Women's Fashion",
+    'Womens Fashion',
+    "Dunkin'",
+    'Dunkin',
+    'Fast Food',
+])
+assert.deepEqual(addApostropheVariants(["McDonald's", 'mcdonalds']), ["McDonald's", 'mcdonalds'])
+
 // Pro Zeile Domain;Name;Keywords;Status. line = Zeilenindex für withStatus.
 // shortcut: einfaches split(';') ohne Felder in Anführungszeichen, Semikolons in Name oder Keywords gehen nicht.
 function parseSites(text) {
@@ -137,7 +167,7 @@ function parseSites(text) {
             .split(',')
             .map((k) => k.trim())
             .filter(Boolean)
-        sites.push({ line, domain, url, name: f[1], keywords, status: f[3] ?? '' })
+        sites.push({ line, domain, url, name: f[1], keywords: addApostropheVariants(keywords), status: f[3] ?? '' })
     })
     return sites
 }
@@ -160,6 +190,7 @@ assert.deepEqual(parseSites('﻿Domain;Name;Keywords;Status\r\n# Kommentar\r\n\r
 ])
 assert.throws(() => parseSites('github.com')) // Name fehlt
 assert.throws(() => parseSites('https://;Leer'))
+assert.deepEqual(parseSites("dominos.com;Domino's;Domino's, Domino's Pizza Inc., Pizza;")[0].keywords, ["Domino's", 'Dominos', "Domino's Pizza Inc.", 'Dominos Pizza Inc.', 'Pizza'])
 assert.equal(withStatus('Domain;Name\nwww.otto.de;OTTO\nzdf.de;ZDF;;\n', 'otto.de', '2026-11-24'), 'Domain;Name\nwww.otto.de;OTTO;;2026-11-24\nzdf.de;ZDF;;\n')
 assert.equal(withStatus('﻿a.de;A;x;alt\r\n', 'a.de', 'neu'), '﻿a.de;A;x;neu\r\n')
 

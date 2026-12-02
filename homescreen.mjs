@@ -43,8 +43,10 @@ const GRID_BOTTOM = 2120 // darunter Seitenpunkte (ab Zeile 2127) und Dock
 const DIFF = 24 // Summe |ΔR|+|ΔG|+|ΔB|, ab der ein Pixel als geändert gilt
 const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
 const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
-const MODEL = 'opus' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
-const EFFORT = 'medium' // low, medium, high, xhigh, max
+const MODEL_RECOGNIZE_APP = 'sonnet' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
+const EFFORT_RECOGNIZE_APP = 'medium' // low, medium, high, xhigh, max
+const MODEL_LABEL = 'opus' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
+const EFFORT_LABEL = 'medium' // low, medium, high, xhigh, max
 
 const RECOGNIZE_SCHEMA = {
     type: 'object',
@@ -176,7 +178,7 @@ function position({ left, top, width, height }) {
 }
 
 // Bilder gehen inline per stream-json mit, ohne Read-Tool (wie in tagger.mjs).
-async function askClaude(system, schema, content) {
+async function askClaude(system, schema, content, model, effort) {
     const msg = { type: 'user', message: { role: 'user', content } }
     const out = await run(
         'claude',
@@ -192,9 +194,9 @@ async function askClaude(system, schema, content) {
             '--safe-mode', // keine Hooks/Plugins/CLAUDE.md des Nutzers – sauberer Output
             '--no-session-persistence',
             '--model',
-            MODEL,
+            model,
             '--effort',
-            EFFORT,
+            effort,
             '--tools',
             '',
             '--json-schema',
@@ -217,7 +219,7 @@ const image = (jpeg) => ({ type: 'image', source: { type: 'base64', media_type: 
 
 async function recognize(jpegs) {
     const content = jpegs.flatMap((j, i) => [{ type: 'text', text: `Bild ${i + 1}:` }, image(j)])
-    return parseTitles(await askClaude(RECOGNIZE_PROMPT, RECOGNIZE_SCHEMA, content), jpegs.length)
+    return parseTitles(await askClaude(RECOGNIZE_PROMPT, RECOGNIZE_SCHEMA, content, MODEL_RECOGNIZE_APP, EFFORT_RECOGNIZE_APP), jpegs.length)
 }
 
 // Vertrauensgrenze: Titel je Bildnummer. Fehlende, ungültige oder doppelte Nummern ergeben '' (Datei bleibt in Neu).
@@ -237,7 +239,7 @@ function parseTitles(r, n) {
 }
 
 async function describe(title, jpeg) {
-    return validate(await askClaude(LABEL_PROMPT, LABEL_SCHEMA, [image(jpeg), { type: 'text', text: `Erkannter App-Name: ${title}` }]))
+    return validate(await askClaude(LABEL_PROMPT, LABEL_SCHEMA, [image(jpeg), { type: 'text', text: `Erkannter App-Name: ${title}` }], MODEL_LABEL, EFFORT_LABEL))
 }
 
 // Dateiname: Leerzeichen zu Bindestrich, nur Buchstaben, Ziffern und - . + & (kein _ – das trennt die Namensteile).
@@ -251,6 +253,39 @@ function stem(s) {
         .replace(/-{2,}/g, '-')
         .replace(/^[-.]+|-+$/g, '')
 }
+
+// Stichwörter mit Apostroph bekommen direkt dahinter dieselbe Schreibweise ohne Apostroph, damit auch die Suche
+// ohne Apostroph trifft (skills/beschriftung.md): McDonald's -> McDonald's, McDonalds. Titel und Headline bleiben unverändert.
+const APOSTROPHE = /['’‘ʼ`´]/g
+function addApostropheVariants(keywords) {
+    const norm = (s) => s.toLowerCase().replace(/[\s_-]+/g, '')
+    const seen = new Set(keywords.map(norm))
+    const out = []
+    for (const k of keywords) {
+        out.push(k)
+        const v = k
+            .replace(APOSTROPHE, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
+        if (v && v !== k && !seen.has(norm(v))) {
+            out.push(v)
+            seen.add(norm(v))
+        }
+    }
+    return out
+}
+assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", "Dunkin'", 'Fast Food']), [
+    "McDonald's",
+    'McDonalds',
+    'Domino’s Pizza',
+    'Dominos Pizza',
+    "Women's Fashion",
+    'Womens Fashion',
+    "Dunkin'",
+    'Dunkin',
+    'Fast Food',
+])
+assert.deepEqual(addApostropheVariants(["McDonald's", 'mcdonalds']), ["McDonald's", 'mcdonalds'])
 
 // Vertrauensgrenze: nur sauberes Ergebnis wird geschrieben.
 function validate(r) {
@@ -266,7 +301,7 @@ function validate(r) {
         const prev = byKey.get(key)
         if (prev === undefined || (!prev.includes('-') && kw.includes('-'))) byKey.set(key, kw)
     }
-    const keywords = [...byKey.values()]
+    const keywords = addApostropheVariants([...byKey.values()])
     if (!title || !file || keywords.length < 2) throw noData(`App nicht beschriftet: ${JSON.stringify(r)}`)
     return { title, file, keywords }
 }
@@ -284,7 +319,7 @@ async function loadKnown() {
         const base = path.basename(r.SourceFile, path.extname(r.SourceFile))
         const file = stem(path.dirname(r.SourceFile) === OUT ? base.split('_')[0] : base)
         const source = path.relative(path.join(ROOT, '..'), r.SourceFile)
-        known.set(key(String(r.Headline)), { title: String(r.Headline), file, keywords: [r.Subject ?? []].flat().map(String), source })
+        known.set(key(String(r.Headline)), { title: String(r.Headline), file, keywords: addApostropheVariants([r.Subject ?? []].flat().map(String)), source })
     }
     return known
 }
@@ -316,6 +351,13 @@ assert.deepEqual(validate({ title: 'X', file: 'X Y', keywords: ['App', 'X Inc, L
 })
 assert.throws(() => validate({ title: '', file: '', keywords: [] }))
 assert.throws(() => validate(undefined))
+assert.deepEqual(validate({ title: "McDonald's", file: 'McDonalds', keywords: ["McDonald's Corporation", 'Fast Food'] }).keywords, [
+    "McDonald's",
+    'McDonalds',
+    "McDonald's Corporation",
+    'McDonalds Corporation',
+    'Fast Food',
+])
 
 // ---------------------------------------------------------------- Ablauf
 

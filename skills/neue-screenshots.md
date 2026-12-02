@@ -53,6 +53,17 @@ ROOT = os.path.expanduser('~/mnt/screenshots')
 KEY = b'XML:com.adobe.xmp'
 NFC = lambda s: unicodedata.normalize('NFC', s)
 norm = lambda s: re.sub(r'[\s\-‐-―_]', '', NFC(s).casefold())   # "+" bleibt erhalten
+attr = lambda s: html.escape(s, quote=False).replace('"', '&quot;')   # für photoshop:Headline="…"; Apostroph bleibt unverändert
+APO = re.compile(r"['’‘ʼ`´]")
+
+def apostroph(kws):
+    """Hinter jedes Stichwort mit Apostroph kommt dieselbe Schreibweise ohne Apostroph (McDonald's -> McDonalds)."""
+    seen, out = {norm(k) for k in kws}, []
+    for k in kws:
+        out.append(k)
+        v = re.sub(r'\s{2,}', ' ', APO.sub('', k)).strip()
+        if v and v != k and norm(v) not in seen: out.append(v); seen.add(norm(v))
+    return out
 
 def chunks(d):
     """PNG-Chunks als (Start, Länge, Typ, Daten, CRC)."""
@@ -89,9 +100,9 @@ def set_meta(x, title, kws):
             x = x.replace('<rdf:Description rdf:about=""', '<rdf:Description rdf:about=""\n    xmlns:%s="%s"' % (pre, uri), 1)
     # Headline (Attribut)
     if re.search(r'photoshop:Headline="[^"]*"', x):
-        x = re.sub(r'photoshop:Headline="[^"]*"', lambda m: 'photoshop:Headline="%s"' % html.escape(title, quote=True), x, count=1)
+        x = re.sub(r'photoshop:Headline="[^"]*"', lambda m: 'photoshop:Headline="%s"' % attr(title), x, count=1)
     else:
-        x = re.sub(r'(<rdf:Description rdf:about=""(?:\s+xmlns:\w+="[^"]*")*)', lambda m: m.group(1) + '\n   photoshop:Headline="%s"' % html.escape(title, quote=True), x, count=1)
+        x = re.sub(r'(<rdf:Description rdf:about=""(?:\s+xmlns:\w+="[^"]*")*)', lambda m: m.group(1) + '\n   photoshop:Headline="%s"' % attr(title), x, count=1)
     end = '</rdf:Description>'
     # Titel und Beschreibung
     for tag in ('dc:title', 'dc:description'):
@@ -124,13 +135,13 @@ def write_meta(path, title, kws, apply=False):
     return nd
 
 def kw(names, concepts):
-    """names: Liste der Namen. concepts: Liste 'Deutsch=Englisch' oder 'Deutsch' (Englisch entfällt, wenn gleiches Wort)."""
+    """names: Liste der Namen. concepts: Liste 'Deutsch=Englisch' oder 'Deutsch' (Englisch entfällt, wenn gleiches Wort). Ergänzt Varianten ohne Apostroph."""
     out = list(names)
     for c in concepts:
         de, _, en = c.partition('=')
         out.append(de.strip())
         if en.strip(): out.append(en.strip())
-    return out
+    return apostroph(out)
 
 def check(kws, n_concepts=None):
     """Regelprüfung einer Stichwortliste; liefert Fehlertexte."""
@@ -142,6 +153,7 @@ def check(kws, n_concepts=None):
         if ',' in v: err.append('Komma: ' + v)
         if v != v.strip() or not v: err.append('Leerraum/leer: %r' % v)
         if n in ('app', 'apps', 'icon', 'logo', 'website', 'internetseite'): err.append('unzulässig: ' + v)
+        if APO.search(v) and norm(re.sub(r'\s{2,}', ' ', APO.sub('', v)).strip()) not in {norm(x) for x in kws}: err.append('Variante ohne Apostroph fehlt: ' + v)
     if n_concepts is not None and not 5 <= n_concepts <= 10: err.append('%d Begriffe (Soll 5 bis 10)' % n_concepts)
     return err
 

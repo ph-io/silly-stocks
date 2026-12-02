@@ -60,7 +60,7 @@ Ein Eintrag je Marke. Der Key ist der Markenname ohne Num (gleich `name`). Reihe
   - Nachrangige Zweitlistings und Hinterlegungsscheine (ADR, ADS, GDR) kommen nicht hinein.
   - Nicht börsennotiert, Tochterfirma, Behörde, Kryptowährung oder nur Anleihen an der Börse: `""`.
   - Börsennamen einheitlich schreiben, wie in den bestehenden Einträgen: NASDAQ, NYSE, XETRA, LSE, Euronext Paris, Euronext Amsterdam, Euronext Milan, TSE, KRX, HKEX, SSE, Tadawul. Für eine neue Börse die Schreibweise der Börse selbst übernehmen und hier ergänzen.
-- `keywords`: Stichwörter nach dem Skill `beschriftung` (im Projekt `skills/beschriftung.md`), Abschnitte 2 und 3, aber ohne `name` und `name_official`. Die stehen in eigenen Feldern, und `shooter.mjs` setzt sie beim Schreiben vor die keywords. Also zuerst die Muttergesellschaft mit gängigem und offiziellem Namen (Google, Google LLC), bei belegter Konzernkette auch die höheren Ebenen, danach 5 bis 10 Begriffe.
+- `keywords`: Stichwörter nach dem Skill `beschriftung` (im Projekt `skills/beschriftung.md`), Abschnitte 2 und 3, aber ohne `name` und `name_official`. Die stehen in eigenen Feldern, und `shooter.mjs` setzt sie beim Schreiben vor die keywords. Also zuerst die Muttergesellschaft mit gängigem und offiziellem Namen (Google, Google LLC), bei belegter Konzernkette auch die höheren Ebenen, danach 5 bis 10 Begriffe. Varianten ohne Apostroph (`McDonalds` zu `McDonald's`) setzt `shooter.mjs` beim Schreiben selbst dazu, auch für `name` und `name_official`. In `logos.json` stehen sie nicht.
 
 Recherche für `name_official` und Muttergesellschaft: Skill `beschriftung`, Abschnitt 3. Nichts erfinden. Ist die rechtliche Einheit unklar, den Eintrag setzen und die Unsicherheit in der Antwort nennen.
 

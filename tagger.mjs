@@ -167,6 +167,36 @@ async function askClaude(thumb, existing) {
     return validate(res.structured_output)
 }
 
+// Stichwörter mit Apostroph bekommen direkt dahinter dieselbe Schreibweise ohne Apostroph, damit auch die Suche
+// ohne Apostroph trifft (skills/beschriftung.md): McDonald's -> McDonald's, McDonalds. Titel und Headline bleiben unverändert.
+const APOSTROPHE = /['’‘ʼ`´]/g
+function addApostropheVariants(keywords) {
+    const norm = (s) => s.toLowerCase().replace(/[\s_-]+/g, '')
+    const seen = new Set(keywords.map(norm))
+    const out = []
+    for (const k of keywords) {
+        out.push(k)
+        const v = k.replace(APOSTROPHE, '').replace(/\s{2,}/g, ' ').trim()
+        if (v && v !== k && !seen.has(norm(v))) {
+            out.push(v)
+            seen.add(norm(v))
+        }
+    }
+    return out
+}
+assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", 'Dunkin\'', 'Fast Food']), [
+    "McDonald's",
+    'McDonalds',
+    'Domino’s Pizza',
+    'Dominos Pizza',
+    "Women's Fashion",
+    'Womens Fashion',
+    "Dunkin'",
+    'Dunkin',
+    'Fast Food',
+])
+assert.deepEqual(addApostropheVariants(["McDonald's", 'mcdonalds']), ["McDonald's", 'mcdonalds'])
+
 // Vertrauensgrenze: nur sauberes Ergebnis wird geschrieben.
 function validate(r) {
     const caption = typeof r?.caption === 'string' ? r.caption.trim() : ''
@@ -179,7 +209,7 @@ function validate(r) {
         const prev = byKey.get(key)
         if (prev === undefined || (!prev.includes('-') && kw.includes('-'))) byKey.set(key, kw)
     }
-    const keywords = [...byKey.values()]
+    const keywords = addApostropheVariants([...byKey.values()])
     if (!caption) throw Object.assign(new Error(`leere Caption von Claude: ${JSON.stringify(r)}`), { noData: true })
     if (!keywords.length) throw Object.assign(new Error(`keine Keywords von Claude: ${JSON.stringify(r)}`), { noData: true })
     return { company: String(r.company ?? '').trim(), caption, keywords }
@@ -199,6 +229,7 @@ assert.deepEqual(validate({ caption: 'c', keywords: ['Online Shop', 'Shopping-Ap
 assert.throws(() => validate({ caption: ' ', keywords: ['a'] }))
 assert.throws(() => validate({ caption: 'c', keywords: [] }))
 assert.throws(() => validate(undefined))
+assert.deepEqual(validate({ caption: "McDonald's", keywords: ["McDonald's", 'Fast Food'] }).keywords, ["McDonald's", 'McDonalds', 'Fast Food'])
 
 async function writeMeta(files, { caption, keywords }) {
     await run('exiftool', [

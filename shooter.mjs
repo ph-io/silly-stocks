@@ -96,6 +96,36 @@ function logoKey(logoFile) {
     return path.basename(logoFile, path.extname(logoFile)).replace(/_dark$/, '').replace(/_\d+$/, '')
 }
 
+// Stichwörter mit Apostroph bekommen direkt dahinter dieselbe Schreibweise ohne Apostroph, damit auch die Suche
+// ohne Apostroph trifft (skills/beschriftung.md): McDonald's -> McDonald's, McDonalds. Titel und Headline bleiben unverändert.
+const APOSTROPHE = /['’‘ʼ`´]/g
+function addApostropheVariants(keywords) {
+    const norm = (s) => s.toLowerCase().replace(/[\s_-]+/g, '')
+    const seen = new Set(keywords.map(norm))
+    const out = []
+    for (const k of keywords) {
+        out.push(k)
+        const v = k.replace(APOSTROPHE, '').replace(/\s{2,}/g, ' ').trim()
+        if (v && v !== k && !seen.has(norm(v))) {
+            out.push(v)
+            seen.add(norm(v))
+        }
+    }
+    return out
+}
+assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", 'Dunkin\'', 'Fast Food']), [
+    "McDonald's",
+    'McDonalds',
+    'Domino’s Pizza',
+    'Dominos Pizza',
+    "Women's Fashion",
+    'Womens Fashion',
+    "Dunkin'",
+    'Dunkin',
+    'Fast Food',
+])
+assert.deepEqual(addApostropheVariants(["McDonald's", 'mcdonalds']), ["McDonald's", 'mcdonalds'])
+
 // Titel, Beschreibung und Keywords für ein Logo. Ohne Eintrag in logos.json: Dateiname, keine Keywords.
 // Name und offizieller Name kommen vor die Keywords (skills/beschriftung.md), ohne Komma
 // ("YouTube, LLC" -> "YouTube LLC") und ohne Duplikate (Vergleich ohne Leerzeichen, Bindestriche, Groß-/Kleinschreibung).
@@ -111,7 +141,7 @@ function metaFor(logoFile, db) {
                 seen.add(n)
                 return true
             })
-        return { title: entry.name, keywords, known: true }
+        return { title: entry.name, keywords: addApostropheVariants(keywords), known: true }
     }
     return { title: path.basename(logoFile, path.extname(logoFile)), keywords: [], known: false }
 }
@@ -120,6 +150,10 @@ assert.deepEqual(
     ['YouTube', 'YouTube LLC', 'Google', 'Video']
 )
 assert.deepEqual(metaFor('Bitcoin_1.png', { Bitcoin: { name: 'Bitcoin', name_official: '', keywords: ['Bitcoin', 'Kryptowährung'] } }).keywords, ['Bitcoin', 'Kryptowährung'])
+assert.deepEqual(
+    metaFor("McDonald's_1_dark.png", { "McDonald's": { name: "McDonald's", name_official: "McDonald's Corporation", keywords: ['Fast Food'] } }).keywords,
+    ["McDonald's", 'McDonalds', "McDonald's Corporation", 'McDonalds Corporation', 'Fast Food']
+)
 
 // Dark-Version: Name endet auf _dark (wie von logo-variants.mjs erzeugt).
 function isDark(logoFile) {
