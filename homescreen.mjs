@@ -12,7 +12,8 @@
 //      skills/beschriftung.md.
 //   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island), Seitenpunkte und Dock durch
 //      die der Base ersetzen, Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
-//      verschieben und erst dann das Original in Neu löschen.
+//      verschieben. Dazu das unbearbeitete Original unter demselben Namen und mit denselben Metadaten nach Backups.
+//      Erst dann das Original in Neu löschen.
 //
 // Schlägt ein Schritt fehl, bleibt das Original unverändert in Neu.
 //
@@ -32,6 +33,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(HERE, 'screenshots/Homescreen')
 const IN = path.join(ROOT, 'Neu')
 const OUT = path.join(ROOT, 'Apps')
+const BAK = path.join(ROOT, 'Backups')
 const BASES = { Dark: 'Base-Dark.PNG', Light: 'Base-Light.PNG' }
 const STORE = ['App Store ohne Header', 'App Store mit Header'].map((d) => path.join(ROOT, '..', d))
 const RULES = (await fs.readFile(path.join(HERE, 'skills/beschriftung.md'), 'utf8')).replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -372,17 +374,28 @@ async function prepare(file, bases) {
     return { file, mode, pos: position(box), jpeg: await sharp(img, RAW).extract(crop).jpeg({ quality: 90 }).toBuffer() }
 }
 
-// Schritt 4: Kopfzeile, Seitenpunkte und Dock ersetzen, schreiben, prüfen, nach Apps verschieben, Original löschen.
+// Schritt 4: Kopfzeile, Seitenpunkte und Dock ersetzen, schreiben, prüfen, nach Apps verschieben, Original unbearbeitet
+// nach Backups, Original löschen.
 async function write({ file, mode, pos }, meta, bases) {
     const src = path.join(IN, file)
     const name = `${meta.file}_${pos}_${mode}.png`
-    if ((await fs.readdir(OUT)).some((f) => key(f) === key(name))) throw new Error(`Apps/${name} gibt es schon`)
+    for (const dir of [OUT, BAK])
+        if ((await fs.readdir(dir)).some((f) => key(f) === key(name))) throw new Error(`${path.basename(dir)}/${name} gibt es schon`)
 
-    const out = Buffer.from(await load(src))
+    const orig = await load(src)
+    const out = Buffer.from(orig)
     bases[mode].copy(out, 0, 0, CUT * W * 4)
     bases[mode].copy(out, GRID_BOTTOM * W * 4, GRID_BOTTOM * W * 4) // Seitenpunkte und Dock
 
+    const tags = [
+        `-XMP-photoshop:Headline=${meta.title}`,
+        `-XMP-dc:Title=${meta.title}`,
+        `-XMP-dc:Description=${meta.title}`,
+        ...meta.keywords.map((k) => `-XMP-dc:Subject=${k}`),
+    ]
+    const { mtime } = await fs.stat(src)
     const tmp = path.join(IN, `.tmp-${name}`) // Punkt: wird beim nächsten Lauf nicht als neuer Screenshot gelesen
+    const tmpBak = path.join(IN, `.tmp-bak-${name}`)
     try {
         await sharp(out, RAW).png().toFile(tmp)
         await run('exiftool', [
@@ -393,21 +406,27 @@ async function write({ file, mode, pos }, meta, bases) {
             '-XMP:all', // nur XMP: ein neuer EXIF-Block bekäme erfundene Pflichtfelder (ColorSpace=Uncalibrated); EXIF ist bei Screenshots nur Orientation normal
             '--XMP-dc:all',
             '--XMP-photoshop:Headline',
-            `-XMP-photoshop:Headline=${meta.title}`,
-            `-XMP-dc:Title=${meta.title}`,
-            `-XMP-dc:Description=${meta.title}`,
-            ...meta.keywords.map((k) => `-XMP-dc:Subject=${k}`),
+            ...tags,
             tmp,
         ])
-        const { mtime } = await fs.stat(src)
-        await fs.utimes(tmp, new Date(), mtime) // Aufnahmezeit steht sonst nirgends
+        await fs.copyFile(src, tmpBak) // Backup: Datei des Originals unverändert, exiftool ergänzt nur XMP
+        await run('exiftool', ['-overwrite_original', '-m', ...tags, tmpBak])
 
-        assert.ok((await load(tmp)).equals(out), 'Pixel der geschriebenen Datei weichen ab')
-        assert.deepEqual(await readMeta(tmp), { headline: meta.title, title: meta.title, description: meta.title, keywords: meta.keywords })
+        for (const [f, px] of [
+            [tmp, out],
+            [tmpBak, orig],
+        ]) {
+            await fs.utimes(f, new Date(), mtime) // Aufnahmezeit steht sonst nirgends
+            assert.ok((await load(f)).equals(px), 'Pixel der geschriebenen Datei weichen ab')
+            assert.deepEqual(await readMeta(f), { headline: meta.title, title: meta.title, description: meta.title, keywords: meta.keywords })
+        }
 
-        await fs.link(tmp, path.join(OUT, name)) // link statt rename: rename würde eine vorhandene Datei still überschreiben
+        // link statt rename: rename würde eine vorhandene Datei still überschreiben
+        await fs.link(tmp, path.join(OUT, name))
+        await fs.link(tmpBak, path.join(BAK, name))
     } finally {
         await fs.rm(tmp, { force: true })
+        await fs.rm(tmpBak, { force: true })
     }
     await fs.unlink(src)
     return name
@@ -417,6 +436,7 @@ async function main() {
     const bases = {}
     for (const [mode, f] of Object.entries(BASES)) bases[mode] = await load(path.join(ROOT, f))
     await fs.mkdir(OUT, { recursive: true })
+    await fs.mkdir(BAK, { recursive: true })
 
     const files = (await fs.readdir(IN)).filter((f) => /^[^.].*\.png$/i.test(f)).sort()
     if (!files.length) return console.log(`Keine PNGs in ${IN}`)
