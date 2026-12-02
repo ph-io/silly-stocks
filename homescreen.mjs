@@ -7,7 +7,7 @@
 //      und die Position im groben 3×3-Raster bestimmen.
 //   2. Erkennen: Die Ausschnitte mit Icon und Namen gehen gesammelt (bis zu BATCH je Aufruf) an Claude
 //      (claude CLI), das nur den App-Namen liefert – bei bekannten Apps genau den Titel des App-Store-Screenshots.
-//      Leere Antworten werden einmal einzeln wiederholt. Das Dock ist im Ausschnitt nicht zu sehen.
+//      Leere Antworten werden einmal einzeln mit MODEL_RETRY wiederholt. Das Dock ist im Ausschnitt nicht zu sehen.
 //   3. Beschriften: je App nur einmal. Vorhandene Metadaten haben Vorrang – aus screenshots/App Store
 //      ohne/mit Header und aus früheren Läufen in Apps. Nur unbekannte Apps beschriftet Claude nach
 //      skills/beschriftung.md.
@@ -48,6 +48,8 @@ const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
 const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
 const MODEL_RECOGNIZE_APP = 'sonnet' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
 const EFFORT_RECOGNIZE_APP = 'medium' // low, medium, high, xhigh, max
+const MODEL_RETRY = 'opus' // Nachfrage bei leerem Titel: Sonnet bleibt bei mehrdeutigen Namen („Tasks“) auch einzeln leer, Opus nicht
+const EFFORT_RETRY = 'medium'
 const MODEL_LABEL = 'opus' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
 const EFFORT_LABEL = 'medium' // low, medium, high, xhigh, max
 
@@ -229,9 +231,9 @@ async function askClaude(system, schema, content, model, effort) {
 
 const image = (jpeg) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg.toString('base64') } })
 
-async function recognize(jpegs, names) {
+async function recognize(jpegs, names, model, effort) {
     const content = jpegs.flatMap((j, i) => [{ type: 'text', text: `Bild ${i + 1}:` }, image(j)])
-    return parseTitles(await askClaude(recognizePrompt(names), RECOGNIZE_SCHEMA, content, MODEL_RECOGNIZE_APP, EFFORT_RECOGNIZE_APP), jpegs.length)
+    return parseTitles(await askClaude(recognizePrompt(names), RECOGNIZE_SCHEMA, content, model, effort), jpegs.length)
 }
 
 // Vertrauensgrenze: Titel je Bildnummer. Fehlende, ungültige oder doppelte Nummern ergeben '' (Datei bleibt in Neu).
@@ -486,14 +488,16 @@ async function main() {
         }
     }
 
-    const recognizeAll = async (list, size, label) => {
+    const recognizeAll = async (list, size, model, effort, label) => {
         for (let i = 0; i < list.length; i += size) {
             const batch = list.slice(i, i + size)
             console.log(`${label}: ${i + 1}–${i + batch.length} von ${list.length}`)
             try {
                 const titles = await recognize(
                     batch.map((it) => it.jpeg),
-                    names
+                    names,
+                    model,
+                    effort
                 )
                 batch.forEach((it, j) => (it.title = titles[j]))
             } catch (e) {
@@ -504,11 +508,13 @@ async function main() {
             }
         }
     }
-    await recognizeAll(items, BATCH, 'Erkennen')
-    // Leere Titel sind oft Aussetzer im großen Stapel (andere Aufnahmen derselben App wurden erkannt): einmal einzeln nachfragen.
+    await recognizeAll(items, BATCH, MODEL_RECOGNIZE_APP, EFFORT_RECOGNIZE_APP, 'Erkennen')
+    // Leere Titel: Aussetzer im großen Stapel oder mehrdeutiger Name („Tasks“). Einmal einzeln mit dem stärkeren Modell nachfragen.
     await recognizeAll(
         items.filter((it) => it.title === ''),
         1,
+        MODEL_RETRY,
+        EFFORT_RETRY,
         'Erneut erkennen'
     )
 
