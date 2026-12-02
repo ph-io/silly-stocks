@@ -6,7 +6,8 @@
 //      gleiches Hintergrundbild), das App-Icon per Pixelvergleich finden (ohne Dock und Seitenpunkte)
 //      und die Position im groben 3×3-Raster bestimmen.
 //   2. Erkennen: Die Ausschnitte mit Icon und Namen gehen gesammelt (bis zu BATCH je Aufruf) an Claude
-//      (claude CLI), das nur den App-Namen liefert. Das Dock ist im Ausschnitt nicht zu sehen.
+//      (claude CLI), das nur den App-Namen liefert – bei bekannten Apps genau den Titel des App-Store-Screenshots.
+//      Leere Antworten werden einmal einzeln wiederholt. Das Dock ist im Ausschnitt nicht zu sehen.
 //   3. Beschriften: je App nur einmal. Vorhandene Metadaten haben Vorrang – aus screenshots/App Store
 //      ohne/mit Header und aus früheren Läufen in Apps. Nur unbekannte Apps beschriftet Claude nach
 //      skills/beschriftung.md.
@@ -78,13 +79,22 @@ const LABEL_SCHEMA = {
     additionalProperties: false,
 }
 
-const RECOGNIZE_PROMPT = `Jedes Bild ist ein Ausschnitt aus einem iPhone-Homescreen und zeigt genau ein App-Icon mit dem App-Namen darunter. Vor jedem Bild steht „Bild N:“.
+// names: Titel der App-Store-Screenshots. Der Name unter dem Icon weicht oft davon ab („Chat“ = „Google Chat“),
+// darum wählt Claude aus der Liste – sonst würde die App neu beschriftet statt die recherchierten Metadaten zu nutzen.
+const recognizePrompt = (names) => `Jedes Bild ist ein Ausschnitt aus einem iPhone-Homescreen und zeigt genau ein App-Icon mit dem App-Namen darunter. Vor jedem Bild steht „Bild N:“.
 
-Nenne für jedes Bild (nr = N) den Namen der App, wie sie in der App oder im App Store heißt, in üblicher Schreibweise („ABOUT YOU“, „Pokémon GO“, „PSG Official“). Der Name unter dem Icon kann gekürzt sein.
+Nenne für jedes Bild (nr = N) den Namen der App.
+
+Ist die App eine der bekannten Apps unten, gib genau den Namen aus der Liste zurück, auch wenn der Name unter dem Icon anders lautet oder gekürzt ist („Chat“ → „Google Chat“, „Viber“ → „Rakuten Viber“, „Outlook“ → „Microsoft Outlook“, „Pass&Docs“ → „Kaspersky Passwords & Docs“). Das gilt nur, wenn Icon und Name sicher dieselbe App zeigen. Ein ähnlicher Name oder derselbe Hersteller reicht nicht: „Grok Build“ ist nicht „Grok“, „Microsoft Authenticator“ ist nicht „Google Authenticator“.
+
+Steht die App nicht in der Liste, nenne ihren Namen, wie sie in der App oder im App Store heißt, in üblicher Schreibweise („ABOUT YOU“, „Pokémon GO“, „PSG Official“).
 
 Erkennst du eine App nicht sicher, rate nicht und gib für sie einen leeren Titel zurück.
 
-Antworte nur mit dem strukturierten Ergebnis.`
+Antworte nur mit dem strukturierten Ergebnis.
+
+Bekannte Apps:
+${names.join('\n')}`
 
 // Feste Regeln als System-Prompt, für alle Apps gleich (Cache).
 const LABEL_PROMPT = `Du beschriftest Screenshots eines iPhone-Homescreens. Das Bild zeigt das App-Icon mit dem Namen darunter, dazu bekommst du den erkannten App-Namen. Liefere nach den Regeln unten:
@@ -219,9 +229,9 @@ async function askClaude(system, schema, content, model, effort) {
 
 const image = (jpeg) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg.toString('base64') } })
 
-async function recognize(jpegs) {
+async function recognize(jpegs, names) {
     const content = jpegs.flatMap((j, i) => [{ type: 'text', text: `Bild ${i + 1}:` }, image(j)])
-    return parseTitles(await askClaude(RECOGNIZE_PROMPT, RECOGNIZE_SCHEMA, content, MODEL_RECOGNIZE_APP, EFFORT_RECOGNIZE_APP), jpegs.length)
+    return parseTitles(await askClaude(recognizePrompt(names), RECOGNIZE_SCHEMA, content, MODEL_RECOGNIZE_APP, EFFORT_RECOGNIZE_APP), jpegs.length)
 }
 
 // Vertrauensgrenze: Titel je Bildnummer. Fehlende, ungültige oder doppelte Nummern ergeben '' (Datei bleibt in Neu).
@@ -310,21 +320,35 @@ function validate(r) {
 
 // Vorhandene Metadaten: frühere Läufe (Apps), dann die App-Store-Screenshots (Firmennamen dort recherchiert, haben Vorrang).
 // Dieselbe App bekommt so dieselben Stichwörter und denselben Dateinamen – ohne Claude-Aufruf.
+// known: exakter Titel. alias: nur App Store, lockerer Schlüssel aus Titel und Dateiname („WEB.DE“, „Viber“ → Rakuten Viber).
+// names: App-Store-Titel für die Erkennung. Apps bleibt außen vor, sonst halten sich falsche Titel früherer Läufe.
 async function loadKnown() {
     const dirs = []
     for (const d of [OUT, ...STORE]) if ((await fs.readdir(d)).some((f) => /\.png$/i.test(f))) dirs.push(d)
-    if (!dirs.length) return new Map()
-    const rows = JSON.parse((await run('exiftool', ['-j', '-ext', 'png', '-XMP-photoshop:Headline', '-XMP-dc:Subject', ...dirs])).toString())
     const known = new Map()
+    const alias = new Map()
+    if (!dirs.length) return { known, alias, names: [] }
+    const rows = JSON.parse((await run('exiftool', ['-j', '-ext', 'png', '-XMP-photoshop:Headline', '-XMP-dc:Subject', ...dirs])).toString())
     for (const r of rows) {
         if (!r.Headline) continue
+        const fromOut = path.dirname(r.SourceFile) === OUT
         const base = path.basename(r.SourceFile, path.extname(r.SourceFile))
-        const file = stem(path.dirname(r.SourceFile) === OUT ? base.split('_')[0] : base)
+        const file = stem(fromOut ? base.split('_')[0] : base)
         const source = path.relative(path.join(ROOT, '..'), r.SourceFile)
-        known.set(key(String(r.Headline)), { title: String(r.Headline), file, keywords: addApostropheVariants([r.Subject ?? []].flat().map(String)), source })
+        const meta = { title: String(r.Headline), file, keywords: addApostropheVariants([r.Subject ?? []].flat().map(String)), source }
+        known.set(key(meta.title), meta)
+        if (!fromOut) for (const k of [loose(meta.title), loose(base)]) if (k) alias.set(k, meta)
     }
-    return known
+    const names = [...new Set([...alias.values()].map((m) => m.title))].sort((a, b) => a.localeCompare(b, 'de'))
+    return { known, alias, names }
 }
+
+// Groß-klein, Akzente, Leer- und Satzzeichen egal: „WEB.DE“ = „web de“ = „WEB-DE“.
+const loose = (s) =>
+    s
+        .normalize('NFKD')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, '')
 
 // Liest die vier Felder zurück. String(): exiftool -j liefert Zahlen-Strings als Zahl.
 async function readMeta(file) {
@@ -344,6 +368,9 @@ assert.equal(stem(' Pokémon GO '), 'Pokémon-GO')
 assert.equal(stem('1. FC Köln'), '1-FC-Köln')
 assert.equal(stem('Disney+'), 'Disney+')
 assert.equal(stem('a_b/c'), 'abc')
+assert.equal(loose('WEB.DE'), loose('web-de'))
+assert.equal(loose(' Pokémon GO'), 'pokemongo')
+assert.notEqual(loose('Grok Build'), loose('Grok'))
 assert.deepEqual(parseTitles({ apps: [{ nr: 2, title: ' B ' }, { nr: 1, title: 'A' }, { nr: 1, title: 'X' }, { nr: 9, title: 'Z' }, { nr: 3 }] }, 3), ['', 'B', ''])
 assert.deepEqual(parseTitles(undefined, 2), ['', ''])
 assert.deepEqual(validate({ title: 'X', file: 'X Y', keywords: ['App', 'X Inc, Ltd', 'Online Shop', 'Online-Shop', 'online shop', 'Website'] }), {
@@ -440,7 +467,8 @@ async function main() {
 
     const files = (await fs.readdir(IN)).filter((f) => /^[^.].*\.png$/i.test(f)).sort()
     if (!files.length) return console.log(`Keine PNGs in ${IN}`)
-    const known = await loadKnown()
+    const { known, alias, names } = await loadKnown()
+    const lookup = (title) => known.get(key(title)) ?? alias.get(loose(title))
 
     const failed = []
     const fail = (file, e) => {
@@ -458,25 +486,40 @@ async function main() {
         }
     }
 
-    for (let i = 0; i < items.length; i += BATCH) {
-        const batch = items.slice(i, i + BATCH)
-        console.log(`Erkennen: ${i + 1}–${i + batch.length} von ${items.length}`)
-        try {
-            const titles = await recognize(batch.map((it) => it.jpeg))
-            batch.forEach((it, j) => (it.title = titles[j]))
-        } catch (e) {
-            for (const it of batch) fail(it.file, e) // title bleibt undefined, Datei bleibt in Neu
+    const recognizeAll = async (list, size, label) => {
+        for (let i = 0; i < list.length; i += size) {
+            const batch = list.slice(i, i + size)
+            console.log(`${label}: ${i + 1}–${i + batch.length} von ${list.length}`)
+            try {
+                const titles = await recognize(
+                    batch.map((it) => it.jpeg),
+                    names
+                )
+                batch.forEach((it, j) => (it.title = titles[j]))
+            } catch (e) {
+                for (const it of batch) {
+                    it.title = undefined // Datei bleibt in Neu
+                    fail(it.file, e)
+                }
+            }
         }
     }
+    await recognizeAll(items, BATCH, 'Erkennen')
+    // Leere Titel sind oft Aussetzer im großen Stapel (andere Aufnahmen derselben App wurden erkannt): einmal einzeln nachfragen.
+    await recognizeAll(
+        items.filter((it) => it.title === ''),
+        1,
+        'Erneut erkennen'
+    )
 
     for (const it of items) {
         if (it.title === undefined) continue
         try {
             if (!it.title) throw noData('App nicht erkannt')
-            let meta = known.get(key(it.title))
+            let meta = lookup(it.title)
             if (!meta) {
                 const found = await describe(it.title, it.jpeg)
-                meta = known.get(key(found.title)) ?? { ...found, source: 'neu beschriftet' }
+                meta = lookup(found.title) ?? { ...found, source: 'neu beschriftet' }
                 known.set(key(it.title), meta)
                 known.set(key(meta.title), meta)
                 console.log(`Beschriftet: ${meta.title}\n  ${meta.keywords.join(', ')}`)
