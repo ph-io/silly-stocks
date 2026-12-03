@@ -1,0 +1,381 @@
+# Statistik Screenshots
+
+Stand: 2026-12-03
+
+| | Anzahl |
+|---|---:|
+| App Store mit Header (Screenshots) | 173 |
+| App Store ohne Header (Screenshots) | 621 |
+| App Store gesamt (Screenshots) | 794 |
+| App Store: unterschiedliche Apps | 792 |
+| Homescreen: unterschiedliche Apps | 458 |
+| Homescreen: Screenshots (alle Varianten) | 3664 |
+| Homescreen: Apps mit fehlenden Varianten | 0 |
+| Fehlen im Homescreen | 356 |
+
+Abgleich über den App-Titel (XMP Headline) und den Dateinamen; Groß-/Kleinschreibung, Akzente und Satzzeichen egal.
+
+## Fehlende Varianten im Homescreen (0)
+
+Erwartet je App 8: Top-Left_Dark, Top-Left_Light, Middle-Left_Dark, Middle-Left_Light, Middle-Center_Dark, Middle-Center_Light, Middle-Right_Dark, Middle-Right_Light.
+
+Alle Apps vollständig.
+
+## Fehlende Apps im Homescreen (356)
+
+- 1822direkt
+- ABOUT YOU
+- ADAC Drive
+- adidas
+- Adobe Lightroom
+- Adobe Photoshop
+- Adobe Premiere
+- Advanzia Bank
+- AIDA
+- Air Canada
+- Airbnb
+- ALDI Nord
+- Alfabeto Banking
+- Alipay
+- Aloha Browser
+- Amazon
+- Amazon Alexa
+- Amazon Prime Video
+- Amazon Visa
+- American Express
+- Anyfin
+- apoBank
+- Apple Books
+- Apple Fitness
+- Apple Games
+- Apple Health
+- Apple Karten
+- Apple Music
+- Apple Podcasts
+- Apple Support
+- Apple TV
+- Apple Wallet
+- Aral pulse
+- ARD Mediathek
+- ARD Sounds
+- auxmoney
+- Avis Mietwagen
+- Bank Austria MobileBanking
+- Bank of Scotland
+- Bershka
+- BESTSECRET
+- BFS health finance
+- billiger-mietwagen.de
+- Binance
+- BingX
+- BIO COMPANY
+- Bitget
+- Bitpanda
+- BitPay
+- Blitzer.de PRO
+- bofrost*
+- bonify
+- Booking.com
+- Brands For Less
+- Brave Browser
+- Brawl Stars
+- bunq
+- BW-Bank
+- Bybit
+- C24 Bank
+- Call a Pizza
+- Calzedonia
+- CapCut
+- CEWE Fotowelt
+- Chase
+- Chefkoch
+- Chess.com
+- CLARK
+- Clash of Clans
+- Clash Royale
+- clever-tanken.de
+- CNN
+- Coinbase Wallet
+- CoinMarketCap
+- CommBank
+- Commerzbank
+- Cookidoo
+- Crypto.com
+- Cursor
+- DAK App
+- Das Örtliche
+- DB Navigator
+- DEGIRO
+- Denns Bio
+- Depop
+- DER SPIEGEL
+- Disney+
+- DKB
+- DocMorris
+- Doctolib
+- Domino's Pizza Deutschland
+- DoorDash
+- Duolingo
+- DWD WarnWetter
+- E.ON Drive
+- easyCredit+
+- EasyPark
+- eBay
+- Ecosia
+- EDEKA
+- eismann
+- ElsterSecure
+- EnBW mobility+
+- Enterprise Rent-A-Car
+- Expedia
+- FeWo-direkt
+- finanzblick
+- Finanzen100
+- Finom
+- Firefox
+- flaschenpost
+- flatex next
+- Flightradar24
+- Flink
+- fomo
+- foodora
+- Formula 1
+- Fortnite
+- Frankfurter Volksbank
+- Free2move
+- Freecash
+- Freenow by Lyft
+- FYRST
+- Garmin Connect
+- Gate
+- GBT World
+- Getsafe
+- givve
+- GLS Banking
+- Google
+- Google Authenticator
+- Google Chrome
+- Google Earth
+- Google Gemini
+- Google Home
+- Google Maps
+- Grab
+- Grand Theft Auto: Vice City
+- Handball.net
+- Hay Day
+- HEK Service
+- HelloFresh
+- HEM
+- HERE WeGo
+- Hertz Mietwagen
+- Holidu
+- Home Assistant
+- Hoop
+- Hotels.com
+- HP
+- HUK Mein Auto
+- Hunkemöller
+- hvv - Hamburg Bus & Bahn
+- i-Kfz
+- iA.de
+- IKEA
+- Immich
+- ImmoScout24
+- inDrive
+- ING
+- Intimissimi & IUMAN
+- Investing.com
+- IONITY
+- Jet Bank
+- Joyn
+- Jupiter Mobile
+- justETF
+- KATWARN
+- kicker
+- Kleinanzeigen
+- Knuspr
+- komoot
+- Kraken
+- KuCoin
+- ladeapp
+- LAP
+- Lassie
+- LetsBet
+- Lidl Plus
+- Louis
+- Magenta Pay
+- MagentaTV
+- Mail
+- MANGO
+- Marktkauf
+- Mashreq UAE
+- McDonald's
+- mea - meineapotheke.de
+- medimops
+- mehr-tanken
+- Mein dm
+- Mein XXXLutz
+- meinALDI
+- Meine LVM
+- Meine SI Mobile
+- Merkur24
+- MEXC
+- Microsoft 365 Apps Mobile
+- Microsoft Copilot
+- Minecraft
+- MOIA
+- Monese
+- monobank
+- Monsieur Cuisine
+- Monzo
+- MyFRITZ!App
+- N-JOY
+- N26
+- NBG Mobile Banking
+- NDR Info
+- NEO.bet
+- Netflix
+- NEW YORKER
+- NINA
+- NORDSEE
+- NordVPN
+- OKX und Anthropic
+- OLB
+- ONLY
+- onvista
+- Openbank
+- OpenTable
+- Opera Browser
+- Opodo
+- Outbank
+- OYSHO
+- PAYBACK
+- PayPal
+- PaysafeCard
+- PENNY
+- Phantom
+- Picnic
+- Pizza Hut Deutschland
+- Pokémon GO
+- PSD Banking
+- Qatar Airways
+- Qonto
+- Reddit
+- Remitly
+- Renault Bank direkt
+- Revolut
+- Revolut für Teenager
+- REWE
+- Ria Money Transfer
+- Ring
+- Robinhood Wallet
+- Rossmann
+- RTL+
+- S Broker
+- S-Invest
+- Safari
+- Scalable Capital
+- SEPHORA
+- Shazam
+- Sinsay
+- SIXT
+- Sky Go
+- SmartThings
+- smava
+- Smiley's Pizza Profis
+- SNIPES
+- Spotify
+- Starbucks Deutschland
+- StarGames
+- StarMoney
+- Steuerbot
+- stock3
+- Stradivarius
+- STRIKE
+- Subway Deutschland
+- Süddeutsche Zeitung
+- tagesschau
+- Takealot
+- Takko Friends
+- Taptap Send
+- tennis.de
+- Tesla
+- TF Bank Mobile
+- The Wall Street Journal
+- The Washington Post
+- Things 3
+- Tinder
+- TK-App
+- Tomorrow
+- tonies
+- Too Good To Go
+- TOR Browser: OrNET
+- Trade Republic
+- Trading 212
+- TransferGo
+- Trendyol
+- Trip.com
+- Tripadvisor
+- trivago
+- Trust Wallet
+- Twitch
+- Uber
+- Uber Eats
+- Ult
+- UNIQLO
+- Uniswap
+- United Airlines
+- Urlaubspiraten
+- Vattenfall InCharge
+- Venom Blockchain Wallet
+- Verivox
+- VERO MODA
+- VfB Stuttgart 1893
+- VfL Wolfsburg to go
+- Vibe by Mistral
+- Vimeo
+- VIMpay
+- Vinted
+- Vivid Business
+- Voi
+- VR Banking
+- Vueling
+- waipu.tv
+- Waymo
+- Waze
+- WDR
+- WELT
+- Wero Wallet
+- Western Union
+- WestLotto
+- Whatnot
+- Wikipedia
+- Winamax
+- WireGuard
+- Wise
+- Wish
+- WISO Steuer
+- Wizz Air
+- Wolt
+- WOW
+- Wunderino
+- Würth Deutschland Classic
+- WWF Together
+- Xbox
+- Xiaomi Home
+- Xinhua News
+- XM
+- XTB
+- Yandex Browser
+- Yelp
+- YouPlay
+- YouTube
+- YouTube Music
+- Zalando
+- ZARA
+- Zasta
+- Zattoo
+- ZDF
+- ZDFheute
+- ZKB Mobile Banking
+- Zomato
