@@ -11,9 +11,13 @@ Stand: 2026-12-03
 | Homescreen: unterschiedliche Apps | 612 |
 | Homescreen: Screenshots (alle Varianten) | 4896 |
 | Homescreen: Apps mit fehlenden Varianten | 0 |
-| Fehlen im Homescreen | 203 |
+| Fehlen im Homescreen | 200 |
+| Nur im Homescreen, nicht im App Store | 20 |
 
 Abgleich über den App-Titel (XMP Headline) und den Dateinamen; Groß-/Kleinschreibung, Akzente und Satzzeichen egal.
+McDonald’s und Sparkasse liegen in beiden App-Store-Ordnern und zählen je einmal.
+Per Icon geprüft, gleiche App mit anderem Namen: Copilot (Homescreen) = Microsoft-Copilot (App Store), Gemini (Homescreen) = Google-Gemini (App Store), Dlf-Nachrichten (Homescreen) = Deutschlandfunk (App Store), Mistral-Vibe (Homescreen) = Vibe-by-Mistral (App Store).
+Per Icon geprüft, verschiedene Apps trotz gleichem Namen: Deutschlandfunk (Homescreen, „Dlf“) ≠ Deutschlandfunk.PNG (App Store, „Dlf – Die Nachrichten“).
 
 ## Fehlende Varianten im Homescreen (0)
 
@@ -21,7 +25,30 @@ Erwartet je App 8: Top-Left_Dark, Top-Left_Light, Middle-Left_Dark, Middle-Left_
 
 Alle Apps vollständig.
 
-## Fehlende Apps im Homescreen (203)
+## Nur im Homescreen, nicht im App Store (20)
+
+- Adobe-Fill-&-Sign
+- Bitdefender
+- Bolt-Food
+- Deutschlandfunk (Titel: Dlf)
+- DW
+- ElitePartner
+- Fansly
+- FVB (Titel: FVB Banking)
+- Grok-Build
+- Ihre-Apotheken
+- KNAPPSCHAFT (Titel: MeineKNAPPSCHAFT)
+- Meta-Business-Suite
+- Microsoft-Authenticator
+- Microsoft-Lens
+- OnlyFans
+- Parship
+- RVNC-Viewer
+- sevdesk
+- Shpock
+- SmartLogin
+
+## Fehlende Apps im Homescreen (200)
 
 - ABOUT YOU
 - adidas
@@ -79,7 +106,6 @@ Alle Apps vollständig.
 - Google Authenticator
 - Google Chrome
 - Google Earth
-- Google Gemini
 - Google Home
 - Google Maps
 - Grab
@@ -110,7 +136,6 @@ Alle Apps vollständig.
 - McDonald's
 - Mein dm
 - Microsoft 365 Apps Mobile
-- Microsoft Copilot
 - Minecraft
 - MOIA
 - Monese
@@ -204,7 +229,6 @@ Alle Apps vollständig.
 - United Airlines
 - Vattenfall InCharge
 - VERO MODA
-- Vibe by Mistral
 - Vivid Business
 - Waymo
 - Wero Wallet
