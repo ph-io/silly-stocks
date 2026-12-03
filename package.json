@@ -3,6 +3,7 @@
     "private": true,
     "scripts": {
         "homescreen": "node homescreen.mjs",
+        "homescreen:mix": "node homescreen-mix.mjs",
         "logos": "node logo-variants.mjs",
         "shoot": "node shooter.mjs",
         "shoot:dry": "node shooter.mjs --dry-run",

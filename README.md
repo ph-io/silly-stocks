@@ -25,6 +25,7 @@ iPhone-App zur Anzeige: `ios/SillyStocksApp.xcodeproj` (Safari geht zum Testen a
 | `yarn shoot:web [urls.csv]` | Websites in Safari öffnen, Logo in die Bildschirmmitte schieben, fotografieren |
 | `yarn tag <ordner>` | CR3s per Claude verschlagworten (Caption + Keywords) |
 | `yarn homescreen` | Homescreen-Screenshots aus `screenshots/Homescreen/Neu`: Kopfzeile ersetzen, App erkennen, umbenennen, verschlagworten, nach `Apps` verschieben |
+| `yarn homescreen:mix` | Aus `<App>_Middle-Center_Dark` und `_Light` in `Apps` die Variante `_MixedDarkLight-Icon` bauen: dunkler Homescreen, helles Icon |
 
 Ein anderer Bildordner geht als Argument: `yarn shoot logos/output/png/centered` oder  `yarn shoot "screenshots/mit Header"`.
 
@@ -138,3 +139,11 @@ iPhone-Screenshots (1206×2622) mit einem App-Icon auf dem Homescreen kommen nac
 4. Je Datei: Die Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island, Zeilen 0–199) kommt aus der passenden Base. Der Rest bleibt pixelgleich. Die Datei wird als `<App>_<Position>_<Dark|Light>.png` mit Metadaten geschrieben und geprüft (Pixel und Felder). Danach wird sie nach `Apps` verschoben, und das Original in `Neu` wird gelöscht.
 
 Bei einem Fehler bleibt das Original in `Neu`. Fehler sind zum Beispiel: Hintergrund passt zu keiner Base, kein Icon oder mehrere Icons, App nicht erkannt, Name in `Apps` schon vergeben.
+
+## Dark mit Light-Icon: `yarn homescreen:mix`
+
+Baut für jede App mit `<App>_Middle-Center_Dark.png` und `<App>_Middle-Center_Light.png` in `screenshots/Homescreen/Apps` die Datei `<App>_Middle-Center__MixedDarkLight-Icon.png`. Hintergrund, Label und Dock kommen aus Dark, das Icon aus Light. Das Icon sitzt dort, wo das Dark-Icon war, damit es zum Label passt. Die XMP-Metadaten und die Änderungszeit kommen aus der Dark-Datei.
+
+Das Icon wird mit der Maske `helper-images/icon-mask.png` eingesetzt (192×192, Deckung 0–255). Fehlt die Maske, berechnet das Skript sie aus allen Paaren und speichert sie. An den kantengeglätteten Randpixeln wird der helle Hintergrund herausgerechnet und der dunkle eingesetzt. So entsteht kein heller Saum.
+
+Übersprungen werden Apps, deren Icon in Dark oder Light nicht genau 192×192 groß erkannt wird. Das sind gedrehte Icons im Wackelmodus oder Icons, deren Rand sich nicht vom Hintergrund abhebt. Ebenso Apps, bei denen das Label weniger als 4 px unter dem Icon beginnt. Vorhandene Dateien werden nie überschrieben. Ein zweiter Lauf baut also nur, was fehlt.
