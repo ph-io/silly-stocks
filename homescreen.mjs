@@ -11,7 +11,7 @@
 //   3. Beschriften: je App nur einmal. Vorhandene Metadaten haben Vorrang – aus screenshots/App Store
 //      ohne/mit Header und aus früheren Läufen in Apps. Nur unbekannte Apps beschriftet Claude nach
 //      skills/beschriftung.md.
-//   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island), Seitenpunkte und Dock durch
+//   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island), Seitenpunkte, Dock und Randspalten durch
 //      die der Base ersetzen, Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
 //      verschieben. Dazu das unbearbeitete Original unter demselben Namen und mit denselben Metadaten nach Backups.
 //      Erst dann das Original in Neu löschen.
@@ -42,7 +42,8 @@ const RULES = (await fs.readFile(path.join(HERE, 'skills/beschriftung.md'), 'utf
 const W = 1206
 const H = 2622
 const CUT = 200 // Kopfzeile endet bei Zeile 156 (Dynamic Island), die erste Icon-Reihe beginnt bei 271
-const GRID_BOTTOM = 2120 // darunter Seitenpunkte (ab Zeile 2127) und Dock
+const GRID_BOTTOM = 2110 // darunter Seitenpunkte (ab Zeile 2127, kurz nach dem Wischen mit Hintergrund ab 2117) und Dock
+const EDGE = 1 // äußerste Pixelspalte links und rechts: kurz nach dem Wischen abweichend, nie Teil eines Icons
 const DIFF = 24 // Summe |ΔR|+|ΔG|+|ΔB|, ab der ein Pixel als geändert gilt
 const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
 const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
@@ -166,7 +167,7 @@ function findIcon(img, base) {
         x1 = -1,
         y1 = -1
     for (let y = CUT; y < GRID_BOTTOM; y++) {
-        for (let x = 0; x < W; x++) {
+        for (let x = EDGE; x < W - EDGE; x++) {
             const i = (y * W + x) * 4
             if (Math.abs(img[i] - base[i]) + Math.abs(img[i + 1] - base[i + 1]) + Math.abs(img[i + 2] - base[i + 2]) <= DIFF) continue
             if (x < x0) x0 = x
@@ -415,6 +416,10 @@ async function write({ file, mode, pos }, meta, bases) {
     const out = Buffer.from(orig)
     bases[mode].copy(out, 0, 0, CUT * W * 4)
     bases[mode].copy(out, GRID_BOTTOM * W * 4, GRID_BOTTOM * W * 4) // Seitenpunkte und Dock
+    for (let y = CUT; y < GRID_BOTTOM; y++) {
+        bases[mode].copy(out, y * W * 4, y * W * 4, (y * W + EDGE) * 4) // Randspalten
+        bases[mode].copy(out, ((y + 1) * W - EDGE) * 4, ((y + 1) * W - EDGE) * 4, (y + 1) * W * 4)
+    }
 
     const tags = [
         `-XMP-photoshop:Headline=${meta.title}`,
