@@ -324,12 +324,14 @@ function validate(r) {
 // Vorhandene Metadaten: frühere Läufe (Apps), dann die App-Store-Screenshots (Firmennamen dort recherchiert, haben Vorrang).
 // Dieselbe App bekommt so dieselben Stichwörter und denselben Dateinamen – ohne Claude-Aufruf.
 // known: exakter Titel. alias: nur App Store, lockerer Schlüssel aus Titel und Dateiname („WEB.DE“, „Viber“ → Rakuten Viber).
+// Passt ein lockerer Schlüssel zu zwei Apps („KRISENKOMPASS Gemeinde/Stadt“, „Krisen Kompass“), gilt er nicht (null).
 // names: App-Store-Titel für die Erkennung. Apps bleibt außen vor, sonst halten sich falsche Titel früherer Läufe.
 async function loadKnown() {
     const dirs = []
     for (const d of [OUT, ...STORE]) if ((await fs.readdir(d)).some((f) => /\.png$/i.test(f))) dirs.push(d)
     const known = new Map()
     const alias = new Map()
+    const names = new Set()
     if (!dirs.length) return { known, alias, names: [] }
     const rows = JSON.parse((await run('exiftool', ['-j', '-ext', 'png', '-XMP-photoshop:Headline', '-XMP-dc:Subject', ...dirs])).toString())
     for (const r of rows) {
@@ -340,10 +342,15 @@ async function loadKnown() {
         const source = path.relative(path.join(ROOT, '..'), r.SourceFile)
         const meta = { title: String(r.Headline), file, keywords: addApostropheVariants([r.Subject ?? []].flat().map(String)), source }
         known.set(key(meta.title), meta)
-        if (!fromOut) for (const k of [loose(meta.title), loose(base)]) if (k) alias.set(k, meta)
+        if (fromOut) continue
+        names.add(meta.title)
+        for (const k of [loose(meta.title), loose(base)]) {
+            if (!k) continue
+            const prev = alias.get(k)
+            alias.set(k, prev === undefined || prev?.title === meta.title ? meta : null)
+        }
     }
-    const names = [...new Set([...alias.values()].map((m) => m.title))].sort((a, b) => a.localeCompare(b, 'de'))
-    return { known, alias, names }
+    return { known, alias, names: [...names].sort((a, b) => a.localeCompare(b, 'de')) }
 }
 
 // Groß-klein, Akzente, Leer- und Satzzeichen egal: „WEB.DE“ = „web de“ = „WEB-DE“.
@@ -475,7 +482,7 @@ async function main() {
     const files = (await fs.readdir(IN)).filter((f) => /^[^.].*\.png$/i.test(f)).sort()
     if (!files.length) return console.log(`Keine PNGs in ${IN}`)
     const { known, alias, names } = await loadKnown()
-    const lookup = (title) => known.get(key(title)) ?? alias.get(loose(title))
+    const lookup = (title) => known.get(key(title)) ?? alias.get(loose(title)) ?? undefined
 
     const failed = []
     const fail = (file, e) => {
