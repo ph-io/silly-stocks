@@ -6,13 +6,15 @@
 // auf den Mac und schreibt Name und Keywords des Logos aus logos/logos.json in die
 // Metadaten (Titel, Beschreibung, Stichwörter), per Sidecar-XMP oder mit --embed in die Datei.
 // Der Eintrag wird über den Dateinamen gefunden (Marke_Num.png, Marke_Num_dark.png).
-// Ohne Eintrag (z. B. bei Screenshots) bleibt der Dateiname als Titel und Beschreibung.
+// Ohne Eintrag bleibt der Dateiname als Titel und Beschreibung.
+// Bilder unter screenshots/ bringen Titel und Stichwörter selbst mit (XMP im PNG,
+// skills/neue-screenshots.md): Dort werden sie per exiftool übernommen, logos.json bleibt außen vor.
 //
 // Anzeige auf dem iPhone: am besten über die App "Shooter" (ios/SillyStocksApp.xcodeproj),
 // die ohne Statusleiste und Home-Indikator läuft. Safari geht zum Testen auch.
 //
 // Voraussetzungen: Node.js 20+, gphoto2 (brew install gphoto2),
-// optional exiftool (brew install exiftool) für --embed.
+// exiftool (brew install exiftool) für Screenshots und --embed.
 //
 // Aufruf:
 //   node shooter.mjs [bildordner]
@@ -89,6 +91,10 @@ const MIME = {
 }
 
 const LOGOS_JSON = fileURLToPath(new URL('./logos/logos.json', import.meta.url))
+const SCREENSHOTS_DIR = fileURLToPath(new URL('./screenshots', import.meta.url))
+const relToScreenshots = path.relative(SCREENSHOTS_DIR, LOGO_DIR)
+// Bildordner ist screenshots/ oder ein Unterordner davon: Metadaten aus den Bildern statt aus logos.json.
+const META_FROM_IMAGES = !relToScreenshots.startsWith('..') && !path.isAbsolute(relToScreenshots)
 
 // Dateiname des Logos ohne Ordner, Endung, "_dark" und laufende Nummer = Schlüssel in logos.json.
 // "centered/McDonald's_2_dark.png" -> "McDonald's"
@@ -154,6 +160,30 @@ assert.deepEqual(
     metaFor("McDonald's_1_dark.png", { "McDonald's": { name: "McDonald's", name_official: "McDonald's Corporation", keywords: ['Fast Food'] } }).keywords,
     ["McDonald's", 'McDonalds', "McDonald's Corporation", 'McDonalds Corporation', 'Fast Food']
 )
+
+// Titel und Stichwörter aus einem exiftool-JSON-Eintrag des Bildes, Ergebnis wie metaFor.
+// Titel: dc:title, sonst photoshop:Headline, sonst Dateiname. Stichwörter unverändert aus dc:subject.
+function imageMeta(entry, logoFile) {
+    const title = String(entry?.Title ?? entry?.Headline ?? '').trim()
+    const raw = entry?.Subject ?? []
+    const keywords = (Array.isArray(raw) ? raw : [raw]).map((k) => String(k).trim()).filter(Boolean)
+    return {
+        title: title || path.basename(logoFile, path.extname(logoFile)),
+        keywords,
+        known: Boolean(title && keywords.length),
+    }
+}
+assert.deepEqual(imageMeta({ Title: '1. FC Köln', Subject: ['1. FC Köln', 'Fußball'] }, '1-FC-Köln.PNG'), { title: '1. FC Köln', keywords: ['1. FC Köln', 'Fußball'], known: true })
+assert.deepEqual(imageMeta({ Headline: 'toom', Subject: 'toom' }, 'toom.PNG'), { title: 'toom', keywords: ['toom'], known: true })
+assert.deepEqual(imageMeta({}, 'IMG_1.PNG'), { title: 'IMG_1', keywords: [], known: false })
+
+// Ein exiftool-Aufruf für alle Bilder. JSONQ: Zahlen bleiben Text ("1.10" nicht als 1.1).
+async function loadImageMeta(files) {
+    const abs = files.map((f) => path.join(LOGO_DIR, f))
+    const { out } = await run('exiftool', ['-j', '-api', 'StructFormat=JSONQ', '-XMP-dc:Title', '-XMP-photoshop:Headline', '-XMP-dc:Subject', ...abs])
+    const bySource = new Map(JSON.parse(out).map((e) => [e.SourceFile, e]))
+    return new Map(files.map((f, i) => [f, imageMeta(bySource.get(abs[i]), f)]))
+}
 
 // Dark-Version: Name endet auf _dark (wie von logo-variants.mjs erzeugt).
 function isDark(logoFile) {
@@ -560,10 +590,15 @@ async function main() {
     if (FILTER_FLAGS) console.log(`Filter ${FILTER_FLAGS}: ${logos.length} von ${all.length} Bildern`)
     logoSet = new Set(logos)
 
-    const unknown = [...new Set(logos.filter((l) => !metaFor(l, logoDb).known).map(logoKey))]
+    const imageMetaMap = META_FROM_IMAGES ? await loadImageMeta(logos) : null
+    const infoFor = (l) => (imageMetaMap ? imageMetaMap.get(l) : metaFor(l, logoDb))
+    if (imageMetaMap) console.log('Bildordner unter screenshots/: Titel und Keywords aus den Bildern.')
+
+    const unknown = [...new Set(logos.filter((l) => !infoFor(l).known).map(imageMetaMap ? (l) => l : logoKey))]
     if (unknown.length) {
         const shown = unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? ` … (+${unknown.length - 5})` : '')
-        console.warn(`Warnung: ${unknown.length} Name(n) ohne Eintrag in logos.json, Dateiname als Titel, keine Keywords: ${shown}`)
+        const what = imageMetaMap ? 'Bild(er) ohne Titel oder Keywords in den eigenen Metadaten' : 'Name(n) ohne Eintrag in logos.json, Dateiname als Titel, keine Keywords'
+        console.warn(`Warnung: ${unknown.length} ${what}: ${shown}`)
     }
 
     const startIdx = Math.min(Math.max(1, Number(args.start)), logos.length) - 1
@@ -603,7 +638,7 @@ async function main() {
     for (let i = startIdx; i < logos.length; i++) {
         currentIndex = i
         const logo = logos[i]
-        const info = metaFor(logo, logoDb)
+        const info = infoFor(logo)
         console.log(`\n[${i + 1}/${logos.length}] ${logo}`)
 
         await showAndWait(logo)
