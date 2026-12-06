@@ -27,7 +27,11 @@ iPhone-App zur Anzeige: `ios/SillyStocksApp.xcodeproj` (Safari geht zum Testen a
 | `yarn homescreen` | Homescreen-Screenshots aus `screenshots/Homescreen/Neu`: Kopfzeile ersetzen, App erkennen, umbenennen, verschlagworten, nach `Apps` verschieben |
 | `yarn homescreen:mix` | Aus `<App>_Middle-Center_Dark` und `_Light` in `Apps` die Variante `_MixedDarkLight-Icon` bauen: dunkler Homescreen, helles Icon |
 
-Ein anderer Bildordner geht als Argument: `yarn shoot logos/output/png/centered` oder  `yarn shoot "screenshots/mit Header"`.
+Ein anderer Bildordner geht als Argument: `yarn shoot logos/output/png/centered` oder  `yarn shoot "screenshots/App Store mit Header/To do"`.
+
+Titel und Keywords der Aufnahmen kommen bei Logos aus `logos/logos.json`. Liegt der Bildordner unter `screenshots/`, übernimmt der Shooter sie per exiftool aus den Metadaten der Bilder selbst (`dc:title`, sonst `photoshop:Headline`, und `dc:subject`).
+
+Nachträglich für schon vorhandene Sidecars: `node retag-sidecars.mjs "<Ordner mit CR3/XMP>"` zeigt die Zuordnung (Headline der Sidecar = Name des Screenshots), mit `--apply` sichert es die Sidecars neben den Ordner und schreibt Titel, Beschreibung, Headline und Keywords aus den Screenshots hinein. Alle anderen Felder bleiben erhalten.
 
 ## Ausgabe
 
