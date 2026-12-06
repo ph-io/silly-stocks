@@ -444,9 +444,11 @@ async function capture() {
     // Endung, %C = Endung (z. B. CR3).
     const incoming = path.join(OUT_DIR, '.incoming')
     await fs.mkdir(incoming, { recursive: true })
-    const { out } = await run('gphoto2', ['--capture-image-and-download', '--force-overwrite', '--filename', path.join(incoming, '%f.%C')])
+    // Direkt vorher: ptpcamerad startet nach dem Kill neu und schnappt sich die Kamera während jeder Pause wieder.
+    await releaseUsbOnMac()
+    const { out, err } = await run('gphoto2', ['--capture-image-and-download', '--force-overwrite', '--filename', path.join(incoming, '%f.%C')])
     const saved = [...out.matchAll(/Saving file as (.+)$/gm)].map((m) => path.resolve(m[1].trim()))
-    if (!saved.length) throw new Error(`gphoto2 hat keine Datei gespeichert:\n${out.trim()}`)
+    if (!saved.length) throw new Error(`gphoto2 hat keine Datei gespeichert:\n${(out + err).trim()}`)
 
     // Alle Dateien einer Aufnahme (z. B. CR3 + JPG) bekommen dieselbe Nummer.
     const nr = await nextNumber()
@@ -466,7 +468,6 @@ async function captureWithRetry() {
         } catch (e) {
             if (attempt >= CAPTURE_ATTEMPTS) throw e
             console.log(`  Auslösen fehlgeschlagen (Versuch ${attempt}/${CAPTURE_ATTEMPTS}): ${e.message}`)
-            await releaseUsbOnMac()
             await sleep(1500)
         }
     }
