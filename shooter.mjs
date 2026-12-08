@@ -29,7 +29,7 @@
 //   --port <n>        Port des Webservers                                  [8080]
 //   --start <n>       Mit Bild Nr. n beginnen (1-basiert, zum Fortsetzen)  [1]
 //   --shots <n>       Aufnahmen pro Logo                                   [1]
-//   --settle <ms>     Wartezeit nach Bildanzeige vor dem Auslösen          [800]
+//   --settle <ms>     Wartezeit nach Bildanzeige vor dem Auslösen          [200]
 //   --fit <cover|contain>  Darstellung auf dem iPhone                      [cover]
 //   --dark / --light  Nur Dark-Versionen (Dateiname endet auf _dark) bzw. nur helle
 //   --listed          Nur börsennotierte Unternehmen ("listed" in logos.json gesetzt)
@@ -62,7 +62,7 @@ const { values: args, positionals } = parseArgs({
         port: { type: 'string', default: '8080' },
         start: { type: 'string', default: '1' },
         shots: { type: 'string', default: '1' },
-        settle: { type: 'string', default: '800' },
+        settle: { type: 'string', default: '200' },
         fit: { type: 'string', default: 'cover' },
         embed: { type: 'boolean', default: false },
         'dry-run': { type: 'boolean', default: false },
@@ -99,7 +99,10 @@ const META_FROM_IMAGES = !relToScreenshots.startsWith('..') && !path.isAbsolute(
 // Dateiname des Logos ohne Ordner, Endung, "_dark" und laufende Nummer = Schlüssel in logos.json.
 // "centered/McDonald's_2_dark.png" -> "McDonald's"
 function logoKey(logoFile) {
-    return path.basename(logoFile, path.extname(logoFile)).replace(/_dark$/, '').replace(/_\d+$/, '')
+    return path
+        .basename(logoFile, path.extname(logoFile))
+        .replace(/_dark$/, '')
+        .replace(/_\d+$/, '')
 }
 
 // Stichwörter mit Apostroph bekommen direkt dahinter dieselbe Schreibweise ohne Apostroph, damit auch die Suche
@@ -111,7 +114,10 @@ function addApostropheVariants(keywords) {
     const out = []
     for (const k of keywords) {
         out.push(k)
-        const v = k.replace(APOSTROPHE, '').replace(/\s{2,}/g, ' ').trim()
+        const v = k
+            .replace(APOSTROPHE, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
         if (v && v !== k && !seen.has(norm(v))) {
             out.push(v)
             seen.add(norm(v))
@@ -119,7 +125,7 @@ function addApostropheVariants(keywords) {
     }
     return out
 }
-assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", 'Dunkin\'', 'Fast Food']), [
+assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", "Dunkin'", 'Fast Food']), [
     "McDonald's",
     'McDonalds',
     'Domino’s Pizza',
@@ -140,7 +146,11 @@ function metaFor(logoFile, db) {
     if (entry?.name) {
         const seen = new Set()
         const keywords = [entry.name, entry.name_official, ...(Array.isArray(entry.keywords) ? entry.keywords : [])]
-            .map((k) => String(k ?? '').trim().replace(/\s*,\s*/g, ' '))
+            .map((k) =>
+                String(k ?? '')
+                    .trim()
+                    .replace(/\s*,\s*/g, ' ')
+            )
             .filter((k) => {
                 const n = k.toLowerCase().replace(/[\s-]+/g, '')
                 if (!n || seen.has(n)) return false
@@ -151,15 +161,20 @@ function metaFor(logoFile, db) {
     }
     return { title: path.basename(logoFile, path.extname(logoFile)), keywords: [], known: false }
 }
-assert.deepEqual(
-    metaFor('centered/YouTube_1_dark.png', { YouTube: { name: 'YouTube', name_official: 'YouTube, LLC', keywords: ['Google', 'youtube llc', ' Video '] } }).keywords,
-    ['YouTube', 'YouTube LLC', 'Google', 'Video']
-)
+assert.deepEqual(metaFor('centered/YouTube_1_dark.png', { YouTube: { name: 'YouTube', name_official: 'YouTube, LLC', keywords: ['Google', 'youtube llc', ' Video '] } }).keywords, [
+    'YouTube',
+    'YouTube LLC',
+    'Google',
+    'Video',
+])
 assert.deepEqual(metaFor('Bitcoin_1.png', { Bitcoin: { name: 'Bitcoin', name_official: '', keywords: ['Bitcoin', 'Kryptowährung'] } }).keywords, ['Bitcoin', 'Kryptowährung'])
-assert.deepEqual(
-    metaFor("McDonald's_1_dark.png", { "McDonald's": { name: "McDonald's", name_official: "McDonald's Corporation", keywords: ['Fast Food'] } }).keywords,
-    ["McDonald's", 'McDonalds', "McDonald's Corporation", 'McDonalds Corporation', 'Fast Food']
-)
+assert.deepEqual(metaFor("McDonald's_1_dark.png", { "McDonald's": { name: "McDonald's", name_official: "McDonald's Corporation", keywords: ['Fast Food'] } }).keywords, [
+    "McDonald's",
+    'McDonalds',
+    "McDonald's Corporation",
+    'McDonalds Corporation',
+    'Fast Food',
+])
 
 // Titel und Stichwörter aus einem exiftool-JSON-Eintrag des Bildes, Ergebnis wie metaFor.
 // Titel: dc:title, sonst photoshop:Headline, sonst Dateiname. Stichwörter unverändert aus dc:subject.
@@ -468,17 +483,74 @@ async function nextNumber() {
     return String(max + 1).padStart(4, '0')
 }
 
+// Eine gphoto2-Sitzung (--shell) für den ganzen Durchlauf. Jeder neue gphoto2-Prozess muss die Kamera erst
+// ptpcamerad abjagen und verliert das Rennen oft (10 s Port-Timeout, dann Retry). Die offene Sitzung hält den USB-Port.
+const GP_TIMEOUT_MS = 20_000
+let gp = null // { proc, buf, closed, onData }
+
+function gpStart(incoming) {
+    const proc = spawn('gphoto2', ['--force-overwrite', '--filename', path.join(incoming, '%f.%C'), '--shell'], { stdio: ['pipe', 'pipe', 'pipe'] })
+    const s = { proc, buf: '', closed: false, onData: null }
+    const onData = (d) => {
+        s.buf += d
+        s.onData?.()
+    }
+    proc.stdout.on('data', onData)
+    proc.stderr.on('data', onData)
+    proc.on('error', (e) => {
+        s.buf += e.code === 'ENOENT' ? 'gphoto2 nicht gefunden (installiert?)' : e.message
+        s.closed = true
+        s.onData?.()
+    })
+    proc.on('close', () => {
+        s.closed = true
+        s.onData?.()
+    })
+    proc.stdin.on('error', () => {}) // EPIPE, wenn gphoto2 schon beendet ist: meldet 'close'
+    return s
+}
+
+// Schickt einen Befehl (ohne: nur auf den ersten Prompt warten) und liefert die Ausgabe bis zum nächsten Prompt "… /> ".
+function gpCommand(s, cmd) {
+    return new Promise((resolve, reject) => {
+        const done = (e) => {
+            clearTimeout(t)
+            s.onData = null
+            e ? reject(e) : resolve(s.buf)
+        }
+        const t = setTimeout(() => done(new Error(`gphoto2 antwortet nicht auf "${cmd ?? 'Start'}" (${GP_TIMEOUT_MS / 1000} s)`)), GP_TIMEOUT_MS)
+        s.onData = () => {
+            if (s.closed) done(new Error(`gphoto2 beendet: ${s.buf.trim()}`))
+            else if (/> $/.test(s.buf)) done()
+        }
+        if (cmd) {
+            s.buf = ''
+            s.proc.stdin.write(cmd + '\n')
+        } else s.onData()
+    })
+}
+
+function gpKill() {
+    gp?.proc.kill('SIGKILL')
+    gp = null
+}
+
 async function capture() {
     // Erst in einen Zwischenordner laden, damit gphoto2 nie eine vorhandene
     // Datei im Ausgabeordner überschreibt. %f = Dateiname auf der Kamera ohne
     // Endung, %C = Endung (z. B. CR3).
     const incoming = path.join(OUT_DIR, '.incoming')
     await fs.mkdir(incoming, { recursive: true })
-    // Direkt vorher: ptpcamerad startet nach dem Kill neu und schnappt sich die Kamera während jeder Pause wieder.
-    await releaseUsbOnMac()
-    const { out, err } = await run('gphoto2', ['--capture-image-and-download', '--force-overwrite', '--filename', path.join(incoming, '%f.%C')])
+    // Sitzung erst bei der ersten Aufnahme öffnen: Eine offene PTP-Sitzung sperrt die Bedienung an der Kamera (Enter-Pause).
+    if (!gp) {
+        gp = gpStart(incoming)
+        await gpCommand(gp)
+        // Die Shell öffnet die Kamera erst beim ersten Befehl, ptpcamerad direkt davor beenden.
+        await releaseUsbOnMac()
+    }
+    const out = await gpCommand(gp, 'capture-image-and-download')
     const saved = [...out.matchAll(/Saving file as (.+)$/gm)].map((m) => path.resolve(m[1].trim()))
-    if (!saved.length) throw new Error(`gphoto2 hat keine Datei gespeichert:\n${(out + err).trim()}`)
+    if (!saved.length) throw new Error(`gphoto2 hat keine Datei gespeichert:\n${out.trim()}`)
 
     // Alle Dateien einer Aufnahme (z. B. CR3 + JPG) bekommen dieselbe Nummer.
     const nr = await nextNumber()
@@ -498,7 +570,8 @@ async function captureWithRetry() {
         } catch (e) {
             if (attempt >= CAPTURE_ATTEMPTS) throw e
             console.log(`  Auslösen fehlgeschlagen (Versuch ${attempt}/${CAPTURE_ATTEMPTS}): ${e.message}`)
-            // Nach "PTP Timeout" hängt die USB-Sitzung oft: Port zurücksetzen und der Kamera Zeit geben.
+            // Nach "PTP Timeout" hängt die USB-Sitzung oft: Sitzung beenden, Port zurücksetzen und der Kamera Zeit geben.
+            gpKill()
             await releaseUsbOnMac()
             await run('gphoto2', ['--reset']).catch(() => {})
             await sleep(5000)
@@ -644,7 +717,9 @@ async function main() {
         const info = infoFor(logo)
         console.log(`\n[${i + 1}/${logos.length}] ${logo}`)
 
+        const tShow = Date.now()
         await showAndWait(logo)
+        const showMs = Date.now() - tShow
         await sleep(SETTLE_MS)
 
         for (let s = 1; s <= SHOTS; s++) {
@@ -653,16 +728,20 @@ async function main() {
                 await sleep(500)
                 continue
             }
+            const tCap = Date.now()
             const files = await captureWithRetry()
+            const capMs = Date.now() - tCap
             for (const f of files) {
                 const meta = await writeMeta(f, info)
                 await fs.appendFile(log, `${new Date().toISOString()};${i + 1};${logo};${path.basename(f)}\n`)
                 console.log(`  ${path.basename(f)}  ->  ${path.basename(meta)}  "${info.title}"  (${info.keywords.length} Keywords)`)
             }
+            console.log(`  Anzeige ${showMs} ms, Pause ${SETTLE_MS} ms, Auslösen ${capMs} ms`)
         }
     }
 
     currentIndex = null
+    gp?.proc.stdin.end('exit\n') // Sitzung sauber schließen, Kamera wieder frei bedienbar
     console.log('\nFertig.')
     await playSound('Hero')
     server.close()

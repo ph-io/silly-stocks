@@ -118,7 +118,10 @@ function addApostropheVariants(keywords) {
     const out = []
     for (const k of keywords) {
         out.push(k)
-        const v = k.replace(APOSTROPHE, '').replace(/\s{2,}/g, ' ').trim()
+        const v = k
+            .replace(APOSTROPHE, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
         if (v && v !== k && !seen.has(norm(v))) {
             out.push(v)
             seen.add(norm(v))
@@ -126,7 +129,7 @@ function addApostropheVariants(keywords) {
     }
     return out
 }
-assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", 'Dunkin\'', 'Fast Food']), [
+assert.deepEqual(addApostropheVariants(["McDonald's", 'Domino’s Pizza', "Women's Fashion", "Dunkin'", 'Fast Food']), [
     "McDonald's",
     'McDonalds',
     'Domino’s Pizza',
@@ -190,7 +193,13 @@ assert.deepEqual(parseSites('﻿Domain;Name;Keywords;Status\r\n# Kommentar\r\n\r
 ])
 assert.throws(() => parseSites('github.com')) // Name fehlt
 assert.throws(() => parseSites('https://;Leer'))
-assert.deepEqual(parseSites("dominos.com;Domino's;Domino's, Domino's Pizza Inc., Pizza;")[0].keywords, ["Domino's", 'Dominos', "Domino's Pizza Inc.", 'Dominos Pizza Inc.', 'Pizza'])
+assert.deepEqual(parseSites("dominos.com;Domino's;Domino's, Domino's Pizza Inc., Pizza;")[0].keywords, [
+    "Domino's",
+    'Dominos',
+    "Domino's Pizza Inc.",
+    'Dominos Pizza Inc.',
+    'Pizza',
+])
 assert.equal(withStatus('Domain;Name\nwww.otto.de;OTTO\nzdf.de;ZDF;;\n', 'otto.de', '2026-11-24'), 'Domain;Name\nwww.otto.de;OTTO;;2026-11-24\nzdf.de;ZDF;;\n')
 assert.equal(withStatus('﻿a.de;A;x;alt\r\n', 'a.de', 'neu'), '﻿a.de;A;x;neu\r\n')
 
@@ -375,6 +384,8 @@ let terminal = null // App, aus der das Script gestartet wurde
 
 // Alles zurück wie vor dem Lauf. Darf mehrfach laufen und wirft nicht.
 async function cleanup() {
+    gp?.proc.stdin.end('exit\n') // gphoto2-Sitzung sauber schließen, Kamera wieder frei bedienbar
+    gp = null
     backdrop?.kill()
     backdrop = null
     if (original) await systemUi(original).catch((e) => console.error(`Einstellungen nicht zurückgesetzt: ${e.message}`))
@@ -721,13 +732,72 @@ async function nextNumber() {
     return String(max + 1).padStart(4, '0')
 }
 
+// Eine gphoto2-Sitzung (--shell) für den ganzen Durchlauf. Jeder neue gphoto2-Prozess muss die Kamera erst
+// ptpcamerad abjagen und verliert das Rennen oft (10 s Port-Timeout, dann Retry). Die offene Sitzung hält den USB-Port.
+const GP_TIMEOUT_MS = 20_000
+let gp = null // { proc, buf, closed, onData }
+
+function gpStart(incoming) {
+    const proc = spawn('gphoto2', ['--force-overwrite', '--filename', path.join(incoming, '%f.%C'), '--shell'], { stdio: ['pipe', 'pipe', 'pipe'] })
+    const s = { proc, buf: '', closed: false, onData: null }
+    const onData = (d) => {
+        s.buf += d
+        s.onData?.()
+    }
+    proc.stdout.on('data', onData)
+    proc.stderr.on('data', onData)
+    proc.on('error', (e) => {
+        s.buf += e.code === 'ENOENT' ? 'gphoto2 nicht gefunden (installiert?)' : e.message
+        s.closed = true
+        s.onData?.()
+    })
+    proc.on('close', () => {
+        s.closed = true
+        s.onData?.()
+    })
+    proc.stdin.on('error', () => {}) // EPIPE, wenn gphoto2 schon beendet ist: meldet 'close'
+    return s
+}
+
+// Schickt einen Befehl (ohne: nur auf den ersten Prompt warten) und liefert die Ausgabe bis zum nächsten Prompt "… /> ".
+function gpCommand(s, cmd) {
+    return new Promise((resolve, reject) => {
+        const done = (e) => {
+            clearTimeout(t)
+            s.onData = null
+            e ? reject(e) : resolve(s.buf)
+        }
+        const t = setTimeout(() => done(new Error(`gphoto2 antwortet nicht auf "${cmd ?? 'Start'}" (${GP_TIMEOUT_MS / 1000} s)`)), GP_TIMEOUT_MS)
+        s.onData = () => {
+            if (s.closed) done(new Error(`gphoto2 beendet: ${s.buf.trim()}`))
+            else if (/> $/.test(s.buf)) done()
+        }
+        if (cmd) {
+            s.buf = ''
+            s.proc.stdin.write(cmd + '\n')
+        } else s.onData()
+    })
+}
+
+function gpKill() {
+    gp?.proc.kill('SIGKILL')
+    gp = null
+}
+
 async function capture() {
     // Erst in einen Zwischenordner laden, damit gphoto2 nie eine vorhandene
     // Datei im Ausgabeordner überschreibt. %f = Dateiname auf der Kamera ohne
     // Endung, %C = Endung (z. B. CR3).
     const incoming = path.join(OUT_DIR, '.incoming')
     await fs.mkdir(incoming, { recursive: true })
-    const { out } = await run('gphoto2', ['--capture-image-and-download', '--force-overwrite', '--filename', path.join(incoming, '%f.%C')])
+    // Sitzung erst bei der ersten Aufnahme öffnen: Eine offene PTP-Sitzung kann die Bedienung an der Kamera sperren.
+    if (!gp) {
+        gp = gpStart(incoming)
+        await gpCommand(gp)
+        // Die Shell öffnet die Kamera erst beim ersten Befehl, ptpcamerad direkt davor beenden.
+        await releaseUsbOnMac()
+    }
+    const out = await gpCommand(gp, 'capture-image-and-download')
     const saved = [...out.matchAll(/Saving file as (.+)$/gm)].map((m) => path.resolve(m[1].trim()))
     if (!saved.length) throw new Error(`gphoto2 hat keine Datei gespeichert:\n${out.trim()}`)
 
@@ -749,7 +819,8 @@ async function captureWithRetry() {
         } catch (e) {
             if (attempt >= CAPTURE_ATTEMPTS) throw e
             console.log(`  Auslösen fehlgeschlagen (Versuch ${attempt}/${CAPTURE_ATTEMPTS}): ${e.message}`)
-            // Nach "PTP Timeout" hängt die USB-Sitzung oft: Port zurücksetzen und der Kamera Zeit geben.
+            // Nach "PTP Timeout" hängt die USB-Sitzung oft: Sitzung beenden, Port zurücksetzen und der Kamera Zeit geben.
+            gpKill()
             await releaseUsbOnMac()
             await run('gphoto2', ['--reset']).catch(() => {})
             await sleep(5000)
@@ -883,11 +954,13 @@ async function main() {
                 await sleep(500)
                 continue
             }
+            const tCap = Date.now()
             const files = await captureWithRetry()
+            const capMs = Date.now() - tCap
             for (const f of files) {
                 const meta = await writeMeta(f, sites[i])
                 await logLine(i, mode, path.basename(f), 'ok')
-                console.log(`  ${mode}: ${path.basename(f)}  ->  ${path.basename(meta)}  "${sites[i].name}"`)
+                console.log(`  ${mode}: ${path.basename(f)}  ->  ${path.basename(meta)}  "${sites[i].name}"  (Auslösen ${capMs} ms)`)
             }
         }
     }
