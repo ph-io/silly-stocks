@@ -82,7 +82,7 @@ const PAUSE = !args['no-pause']
 const MODES = args.light || args.dark ? [args.light && 'hell', args.dark && 'dunkel'].filter(Boolean) : ['hell', 'dunkel']
 const LOAD_TIMEOUT_MS = 30_000
 const IMAGE_WAIT_MS = 5_000 // Seite fertig, nur Bilder fehlen noch
-const CAPTURE_ATTEMPTS = 3
+const CAPTURE_ATTEMPTS = 5
 const PLACE_ATTEMPTS = 8
 const TOLERANCE_PT = 0.5 // Fensterposition geht nur in ganzen Punkten, genauer geht es nicht
 if (!(WIN_W > 0 && WIN_H > 0)) throw new Error(`--window erwartet BREITExHÖHE, z. B. 1200x900, nicht "${args.window}"`)
@@ -749,8 +749,10 @@ async function captureWithRetry() {
         } catch (e) {
             if (attempt >= CAPTURE_ATTEMPTS) throw e
             console.log(`  Auslösen fehlgeschlagen (Versuch ${attempt}/${CAPTURE_ATTEMPTS}): ${e.message}`)
+            // Nach "PTP Timeout" hängt die USB-Sitzung oft: Port zurücksetzen und der Kamera Zeit geben.
             await releaseUsbOnMac()
-            await sleep(1500)
+            await run('gphoto2', ['--reset']).catch(() => {})
+            await sleep(5000)
         }
     }
 }

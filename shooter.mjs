@@ -81,7 +81,7 @@ const FILTER_FLAGS = [args.dark && '--dark', args.light && '--light', args.liste
 const resumeHint = (i) => `Fortsetzen mit: --start ${i + 1}${FILTER_FLAGS ? ' ' + FILTER_FLAGS : ''}`
 const DRY = args['dry-run']
 const ACK_TIMEOUT_MS = 10_000
-const CAPTURE_ATTEMPTS = 3
+const CAPTURE_ATTEMPTS = 5
 
 const MIME = {
     '.png': 'image/png',
@@ -498,7 +498,10 @@ async function captureWithRetry() {
         } catch (e) {
             if (attempt >= CAPTURE_ATTEMPTS) throw e
             console.log(`  Auslösen fehlgeschlagen (Versuch ${attempt}/${CAPTURE_ATTEMPTS}): ${e.message}`)
-            await sleep(1500)
+            // Nach "PTP Timeout" hängt die USB-Sitzung oft: Port zurücksetzen und der Kamera Zeit geben.
+            await releaseUsbOnMac()
+            await run('gphoto2', ['--reset']).catch(() => {})
+            await sleep(5000)
         }
     }
 }
