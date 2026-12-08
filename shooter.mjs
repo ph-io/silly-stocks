@@ -81,7 +81,7 @@ const FILTER_FLAGS = [args.dark && '--dark', args.light && '--light', args.liste
 const resumeHint = (i) => `Fortsetzen mit: --start ${i + 1}${FILTER_FLAGS ? ' ' + FILTER_FLAGS : ''}`
 const DRY = args['dry-run']
 const ACK_TIMEOUT_MS = 10_000
-const CAPTURE_ATTEMPTS = 5
+const CAPTURE_ATTEMPTS = 10
 
 const MIME = {
     '.png': 'image/png',
