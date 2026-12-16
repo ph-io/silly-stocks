@@ -12,7 +12,7 @@
 //      ohne/mit Header und aus früheren Läufen in Apps. Nur unbekannte Apps beschriftet Claude nach
 //      skills/beschriftung.md.
 //   4. Je Datei: Kopfzeile (Uhrzeit, Empfang, WLAN, Akku, Dynamic Island), Seitenpunkte, Dock und Randspalten durch
-//      die der Base ersetzen, Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
+//      die der Base ersetzen, an den Nähten mit Übergang (siehe fade), Rest pixelgleich. Als <App>_<Position>_<Dark|Light>.png mit Metadaten schreiben, prüfen, nach Apps
 //      verschieben. Dazu das unbearbeitete Original unter demselben Namen und mit denselben Metadaten nach Backups.
 //      Erst dann das Original in Neu löschen.
 //
@@ -44,6 +44,8 @@ const H = 2622
 const CUT = 200 // Kopfzeile endet bei Zeile 156 (Dynamic Island), die erste Icon-Reihe beginnt bei 271
 const GRID_BOTTOM = 2110 // darunter Seitenpunkte (ab Zeile 2127, kurz nach dem Wischen mit Hintergrund ab 2117) und Dock
 const EDGE = 1 // äußerste Pixelspalte links und rechts: kurz nach dem Wischen abweichend, nie Teil eines Icons
+const FADE_TOP = 60 // Zeilen Übergang ab CUT, nur Hintergrund: die erste Icon-Reihe beginnt frühestens bei Zeile 264
+const FADE_BOTTOM = 30 // Zeilen Übergang vor GRID_BOTTOM: Namen der untersten Reihe enden bei ca. 2082 (hochgerechnet aus Zeile 1 und 3)
 const DIFF = 24 // Summe |ΔR|+|ΔG|+|ΔB|, ab der ein Pixel als geändert gilt
 const PAD = 20 // Rand um den Icon-Ausschnitt für Claude
 const BATCH = 20 // Ausschnitte je Erkennungs-Aufruf: jeder claude-Aufruf kostet 2–3k Token Grundlast, darum sammeln
@@ -52,7 +54,7 @@ const EFFORT_RECOGNIZE_APP = 'medium' // low, medium, high, xhigh, max
 const MODEL_RETRY = 'opus' // Nachfrage bei leerem Titel: Sonnet bleibt bei mehrdeutigen Namen („Tasks“) auch einzeln leer, Opus nicht
 const EFFORT_RETRY = 'medium'
 const MODEL_LABEL = 'opus' // Alias (fable, opus, sonnet, haiku) oder volle Model-ID
-const EFFORT_LABEL = 'medium' // low, medium, high, xhigh, max
+const EFFORT_LABEL = 'high' // low, medium, high, xhigh, max
 
 const RECOGNIZE_SCHEMA = {
     type: 'object',
@@ -84,7 +86,9 @@ const LABEL_SCHEMA = {
 
 // names: Titel der App-Store-Screenshots. Der Name unter dem Icon weicht oft davon ab („Chat“ = „Google Chat“),
 // darum wählt Claude aus der Liste – sonst würde die App neu beschriftet statt die recherchierten Metadaten zu nutzen.
-const recognizePrompt = (names) => `Jedes Bild ist ein Ausschnitt aus einem iPhone-Homescreen und zeigt genau ein App-Icon mit dem App-Namen darunter. Vor jedem Bild steht „Bild N:“.
+const recognizePrompt = (
+    names
+) => `Jedes Bild ist ein Ausschnitt aus einem iPhone-Homescreen und zeigt genau ein App-Icon mit dem App-Namen darunter. Vor jedem Bild steht „Bild N:“.
 
 Nenne für jedes Bild (nr = N) den Namen der App.
 
@@ -180,6 +184,20 @@ function findIcon(img, base) {
     // Icon mit Name: ca. 192×270 px; eine Spalte ist 301 px breit
     if (x1 - x0 >= W / 4 || y1 - y0 >= 400) throw new Error(`mehr als ein App-Icon oder ein Widget (Bereich x ${x0}–${x1}, y ${y0}–${y1})`)
     return { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }
+}
+
+// Die Bases sind im Hintergrund pixelgleich mit den meisten Screenshots, aber nicht mit allen: Gut 10 % der Dark-Screenshots,
+// fast die Hälfte bei Top-Left, haben ein anderes Rauschmuster (±1). Eine harte Kante quer übers Bild ist am Mac unsichtbar,
+// auf dem iPhone-OLED fotografiert aber deutlich (so bei den alten 16-bit-Bases). Darum Übergang statt Naht: von Zeile
+// from (nur Base) bis to (nur Original) nimmt jedes Pixel zufällig Base oder Original. Mitteln ginge nicht: Die Werte
+// unterscheiden sich um 1, gerundet entstünde die Kante wieder in einer Zeile.
+function fade(out, base, from, to) {
+    const n = Math.abs(to - from)
+    for (let k = 0; k < n; k++) {
+        const y = from < to ? from + k : from - 1 - k
+        const p = (k + 0.5) / n // Anteil Original
+        for (let i = y * W * 4; i < (y + 1) * W * 4; i += 4) if (Math.random() >= p) base.copy(out, i, i, i + 4)
+    }
 }
 
 // Raster 4×6, grob benannt: Zeilen 1–2 Top, 3–4 Middle, 5–6 Bottom; Spalte 1 Left, 2–3 Center, 4 Right.
@@ -374,6 +392,19 @@ assert.equal(position({ left: 91, top: 271, width: 192, height: 271 }), 'Top-Lef
 assert.equal(position({ left: 368, top: 1180, width: 192, height: 271 }), 'Middle-Center')
 assert.equal(position({ left: 646, top: 271, width: 192, height: 271 }), 'Top-Center')
 assert.equal(position({ left: 923, top: 1780, width: 192, height: 271 }), 'Bottom-Right')
+{
+    // Original 10, Base 0: Übergang nur in den Zeilen 2–21 bzw. 31–40, nach unten bzw. oben Richtung Original
+    const rowMean = (b, y) => b.subarray(y * W * 4, (y + 1) * W * 4).reduce((s, v) => s + v, 0) / (W * 4)
+    const out = Buffer.alloc(W * 4 * 42, 10)
+    fade(out, Buffer.alloc(out.length), 2, 22)
+    fade(out, Buffer.alloc(out.length), 41, 31)
+    assert.deepEqual(
+        [1, 22, 30, 41].map((y) => rowMean(out, y)),
+        [10, 10, 10, 10]
+    )
+    assert.ok(rowMean(out, 2) < 1 && rowMean(out, 11) > 3 && rowMean(out, 11) < 7 && rowMean(out, 21) > 9)
+    assert.ok(rowMean(out, 40) < 1 && rowMean(out, 31) > 9)
+}
 assert.equal(stem(' Pokémon GO '), 'Pokémon-GO')
 assert.equal(stem('1. FC Köln'), '1-FC-Köln')
 assert.equal(stem('Disney+'), 'Disney+')
@@ -416,8 +447,7 @@ async function prepare(file, bases) {
 async function write({ file, mode, pos }, meta, bases) {
     const src = path.join(IN, file)
     const name = `${meta.file}_${pos}_${mode}.png`
-    for (const dir of [OUT, BAK])
-        if ((await fs.readdir(dir)).some((f) => key(f) === key(name))) throw new Error(`${path.basename(dir)}/${name} gibt es schon`)
+    for (const dir of [OUT, BAK]) if ((await fs.readdir(dir)).some((f) => key(f) === key(name))) throw new Error(`${path.basename(dir)}/${name} gibt es schon`)
 
     const orig = await load(src)
     const out = Buffer.from(orig)
@@ -427,13 +457,10 @@ async function write({ file, mode, pos }, meta, bases) {
         bases[mode].copy(out, y * W * 4, y * W * 4, (y * W + EDGE) * 4) // Randspalten
         bases[mode].copy(out, ((y + 1) * W - EDGE) * 4, ((y + 1) * W - EDGE) * 4, (y + 1) * W * 4)
     }
+    fade(out, bases[mode], CUT, CUT + FADE_TOP)
+    fade(out, bases[mode], GRID_BOTTOM, GRID_BOTTOM - FADE_BOTTOM)
 
-    const tags = [
-        `-XMP-photoshop:Headline=${meta.title}`,
-        `-XMP-dc:Title=${meta.title}`,
-        `-XMP-dc:Description=${meta.title}`,
-        ...meta.keywords.map((k) => `-XMP-dc:Subject=${k}`),
-    ]
+    const tags = [`-XMP-photoshop:Headline=${meta.title}`, `-XMP-dc:Title=${meta.title}`, `-XMP-dc:Description=${meta.title}`, ...meta.keywords.map((k) => `-XMP-dc:Subject=${k}`)]
     const { mtime } = await fs.stat(src)
     const tmp = path.join(IN, `.tmp-${name}`) // Punkt: wird beim nächsten Lauf nicht als neuer Screenshot gelesen
     const tmpBak = path.join(IN, `.tmp-bak-${name}`)
