@@ -708,8 +708,8 @@ async function releaseUsbOnMac() {
     if (process.platform === 'darwin') await run('killall', ['-9', 'PTPCamera', 'ptpcamerad']).catch(() => {})
 }
 
-async function checkCamera() {
-    await releaseUsbOnMac()
+// Erste von gphoto2 erkannte Kamera, sonst undefined.
+async function findCamera() {
     const { out } = await run('gphoto2', ['--auto-detect'])
     const lines = out.split('\n')
     const sep = lines.findIndex((l) => /^-{5,}/.test(l))
@@ -717,8 +717,14 @@ async function checkCamera() {
         .slice(sep + 1)
         .map((l) => l.trim())
         .filter(Boolean)
-    if (!cams.length) throw new Error('gphoto2 findet keine Kamera. USB-Kabel, Kamera an?')
-    console.log(`Kamera: ${cams[0]}`)
+    return cams[0]
+}
+
+async function checkCamera() {
+    await releaseUsbOnMac()
+    const cam = await findCamera()
+    if (!cam) throw new Error('gphoto2 findet keine Kamera. USB-Kabel, Kamera an?')
+    console.log(`Kamera: ${cam}`)
 }
 
 // Nächste freie fortlaufende Nummer (0001, 0002, …): höchste vierstellige
@@ -769,7 +775,7 @@ function gpCommand(s, cmd) {
         }
         const t = setTimeout(() => done(new Error(`gphoto2 antwortet nicht auf "${cmd ?? 'Start'}" (${GP_TIMEOUT_MS / 1000} s)`)), GP_TIMEOUT_MS)
         s.onData = () => {
-            if (s.closed) done(new Error(`gphoto2 beendet: ${s.buf.trim()}`))
+            if (s.closed) done(new Error(`gphoto2 beendet: ${s.buf.split('For debugging messages')[0].trim()}`))
             else if (/> $/.test(s.buf)) done()
         }
         if (cmd) {
@@ -822,7 +828,16 @@ async function captureWithRetry() {
             // Nach "PTP Timeout" hängt die USB-Sitzung oft: Sitzung beenden, Port zurücksetzen und der Kamera Zeit geben.
             gpKill()
             await releaseUsbOnMac()
-            await run('gphoto2', ['--reset']).catch(() => {})
+            // Ist die Kamera vom USB verschwunden, hilft kein Reset und kein weiterer Versuch: warten, bis sie wieder da ist.
+            if (await findCamera().catch(() => null)) await run('gphoto2', ['--reset']).catch(() => {})
+            else {
+                console.log('  Keine Kamera am USB. Kamera aus- und einschalten, Akku und Kabel prüfen. Warte … (Ctrl-C bricht ab)')
+                playSound('Basso')
+                do await sleep(3000)
+                while (!(await findCamera().catch(() => null)))
+                console.log('  Kamera wieder da, mache weiter.')
+                attempt = 0
+            }
             await sleep(5000)
         }
     }
